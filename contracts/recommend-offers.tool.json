@@ -1,0 +1,18 @@
+{
+  "type": "function",
+  "name": "recommend_offers",
+  "description": "Return eligible ranked fictional meal offers for the current authorized session. Server controls identity, eligibility, ranking and reason facts.",
+  "strict": true,
+  "parameters": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "area_id": {"type": "string", "enum": ["demo-central", "demo-north"]},
+      "max_total_cents": {"type": ["integer", "null"]},
+      "max_eta_minutes": {"type": ["integer", "null"]},
+      "vegetarian_required": {"type": ["boolean", "null"]},
+      "prefer_variety": {"type": "boolean"}
+    },
+    "required": ["area_id", "max_total_cents", "max_eta_minutes", "vegetarian_required", "prefer_variety"]
+  }
+}

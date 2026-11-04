@@ -1,0 +1,99 @@
+# Arquitetura e contratos da v1
+
+Estado: decisões de projeto; sem aplicação executável nesta etapa.
+
+## Produto e caminho principal
+
+Uma refeição para uma pessoa. Ofertas fictícias combinam prato, restaurante e cotação de entrega. Uma faixa de preço do restaurante não é suficiente para validar orçamento.
+
+```mermaid
+flowchart LR
+  U[Pedido ou formulário] --> A[Agente conversacional]
+  A --> T[Ferramentas autorizadas]
+  T --> P[Perfil e histórico resumido]
+  T --> F[Filtros obrigatórios]
+  F --> R[Ranking de ofertas]
+  R --> V[Validação final]
+  V --> S[Até três sugestões]
+  S --> E[Exposição e feedback]
+  E --> P
+```
+
+O formulário chama o mesmo serviço de recomendação diretamente. Ele é uma alternativa funcional quando a API de IA está desligada ou indisponível. A camada conversacional permite interpretar pedidos e pedir esclarecimentos; seu benefício é avaliado separadamente do ranking.
+
+## Stack fechada
+
+- Python 3.12; FastAPI e Pydantic para contratos e serviço.
+- SQLite e SQLAlchemy, em um processo/container na v1. Sem Redis ou microsserviços.
+- NumPy/scikit-learn para representação por atributos e similaridade.
+- OpenAI Python SDK, Responses API, funções com schema estrito e saída estruturada. Sem framework de agentes adicional na v1.
+- Jinja2, HTML, CSS e JavaScript pequeno, servidos na mesma origem.
+- pytest, Hypothesis e HTTPX para invariantes, testes de domínio e integração.
+- `uv` e `uv.lock`; resolver versões exatas compatíveis na instalação inicial e versionar o lock. Não inventar versões não instaladas.
+- Docker para execução reproduzível; GitHub Actions para verificações offline quando o repositório for publicado.
+
+## Domínio
+
+| Entidade | Campos essenciais e regras |
+| --- | --- |
+| Restaurant | ID, nome fictício, categorias; não contém dados individuais de usuários |
+| MealOffer | ID, restaurant_id, meal_name, price_cents, vegetarian_status: yes/no/unknown, available |
+| DeliveryQuote | offer_id, area_id, fee_cents, eta_minutes, updated_at, valid_until |
+| DemoSession | ID opaco gerado no servidor, persona copiada, expiração |
+| PreferenceProfile | sessão, preferências explícitas, pesos derivados, versão |
+| SimulatedOrder | sessão, offer_id, instante, status; sempre identificado como simulado |
+| Recommendation | sessão, contexto, lista completa exibida e posições, policy_version, catalog_version |
+| FeedbackEvent | event_id idempotente, recommendation_id, offer_id, tipo, valor, instante do servidor |
+| ModelRun | trace_id, modelo solicitado e retornado, prompt_version, consumo, duração, estado |
+
+Dinheiro em centavos inteiros. Timestamps em UTC; exibição na região de demonstração. Histórico e preferências por sessão. Selecionar uma persona copia os dados fictícios para o espaço da própria sessão; não dá acesso a sessões de outros visitantes.
+
+## Elegibilidade e ranking
+
+Primeiro excluir ofertas indisponíveis, fora da área, com cotação vencida, acima do orçamento total ou acima da estimativa máxima de entrega. Preferência vegetariana obrigatória exclui valores `no` e `unknown`. Não declarar adequação para alergias.
+
+Inicialização: 30 restaurantes e 60 refeições sintéticas, seed 42; cinco personas e duas áreas fictícias. Os números são metas de fixture, não dados já criados.
+
+Referência A: popularidade calculada exclusivamente a partir do histórico de treino/fixture, depois dos mesmos filtros.
+
+Personalização B: atributos de cozinha/tags, perfil explícito e histórico permitido. Score inicial de produto: `0.70 * afinidade + 0.20 * adequacao_ao_contexto + 0.10 * novidade`, componentes normalizados em [0,1]. São pesos heurísticos versionados, não pesos aprendidos nem uma fórmula universal. Sem histórico, usar preferências declaradas e popularidade como desempate. Empates são resolvidos por preço total e ID estável. Agrupar por restaurante e retornar até três ofertas de restaurantes diferentes.
+
+Experimento offline UCI: perfil por atributos calculado com avaliações de treino; ranking comparado à popularidade. Não transportar preço em reais, frete ou disponibilidade fictícia para essa base histórica.
+
+## Agente de produto
+
+Nome: `concierge`. Modelo inicial `gpt-6-luna`, esforço `low`. Comparador offline `gpt-6.1-sol`, esforço `medium`. Disponibilidade da API ainda não verificada. Um agente e duas ferramentas:
+
+1. `get_taste_profile()`: resumo autorizado de preferências e histórico. Nenhum argumento user_id.
+2. `recommend_offers(constraints)`: valida contexto, aplica filtros e ranking e retorna IDs, valores e motivos calculados. A sessão é injetada pelo servidor, nunca escolhida pelo modelo.
+
+Até três respostas do modelo por interação, quatro chamadas de ferramentas e um prazo total de 20 segundos. Sem retentativa automática adicional. Recusa, timeout, JSON inválido ou orçamento esgotado acionam formulário/serviço determinístico com aviso. O modelo maior só participa de experimento explícito; não há escalada automática de custo.
+
+O LLM retorna status, pedido de esclarecimento e IDs de ofertas. O servidor preserva a ordem calculada, revalida catálogo e cotação e renderiza preços e motivos a partir dos dados. Texto livre do modelo não cria fatos de preço, disponibilidade ou segurança alimentar.
+
+## API a implementar
+
+| Rota | Comportamento |
+| --- | --- |
+| POST /api/session | Cria sessão fictícia própria |
+| POST /api/recommendations | Formulário estruturado: filtros e ranking |
+| POST /api/conversations | Modo live controlado: agente e ferramentas |
+| POST /api/feedback | Valida sessão, exposição e idempotência |
+| POST /api/simulated-orders | Registra escolha fictícia e evento correspondente |
+| DELETE /api/session | Apaga dados da própria sessão |
+| GET /api/traces/{id} | Resumo sanitizado da própria execução |
+| GET /health | Estado do serviço, sem segredos |
+
+Cookies HttpOnly e SameSite; Secure na implantação HTTPS. Proteção CSRF para mutações com cookie. SQL parametrizado e filtro obrigatório de sessão. Limites de entrada e taxa por sessão. Descrições do catálogo são dados não confiáveis; não alteram permissões. O agente não recebe shell, web, banco arbitrário ou conectores pessoais.
+
+## Feedback
+
+Registrar exposição antes de aceitar interação; relacionar sessão, lista exibida, posição e versão. Pesos iniciais: clique +0.1, escolha simulada concluída +0.8, gostei +1, não gostei -1. Limitar repetições por oferta/dia para evitar que eventos repetidos dominem o perfil. Preferência explícita obrigatória prevalece sobre inferência. Ausência de clique e cancelamento não são sinais negativos automáticos. Esses pesos são hipóteses a avaliar e podem mudar com decisão registrada.
+
+Atualização do perfil ocorre após evento válido. Treinar/reavaliar um modelo é outra operação, offline e versionada; o LLM não é retreinado a cada clique.
+
+## Execução e hospedagem decididas
+
+Desenvolvimento e avaliação live: local, com chave de API no servidor e teto de gasto. Demo externa futura: Docker Space em CPU no Hugging Face, inicialmente sem chave de API. O formulário e o feedback continuarão funcionais; execuções gravadas serão rotuladas como reprodução. A conversa live será habilitada apenas em ambiente controlado.
+
+Armazenamento de sessão da demo é efêmero e pode reiniciar com o container. Não depender dele para resultados científicos: relatórios e manifestos ficam versionados. Contas, acesso e publicação serão preparados na fase de entrega, sem provisionamento nesta planta.

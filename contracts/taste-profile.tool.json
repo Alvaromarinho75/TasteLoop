@@ -1,0 +1,7 @@
+{
+  "type": "function",
+  "name": "get_taste_profile",
+  "description": "Return only the current session's authorized summary of explicit preferences and fictional order history. No addresses, payment data or other users.",
+  "strict": true,
+  "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
+}

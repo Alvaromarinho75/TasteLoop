@@ -1,0 +1,22 @@
+# Planned application limits. No application currently loads this file.
+model = "gpt-6-luna"
+reasoning_effort = "low"
+comparison_model = "gpt-6.1-sol"
+comparison_reasoning_effort = "medium"
+live_enabled_by_default = false
+max_model_requests = 3
+max_tool_calls = 4
+max_input_tokens_per_request = 4000
+max_output_tokens_per_request = 1000
+max_total_input_tokens = 12000
+max_total_output_tokens = 3000
+deadline_seconds = 20
+project_budget_usd = 5.0
+daily_budget_usd = 2.0
+price_date = "2026-11-04"
+
+[standard_short_context_usd_per_million]
+luna_input = 0.10
+luna_output = 0.50
+sol_input = 2.0
+sol_output = 10.0

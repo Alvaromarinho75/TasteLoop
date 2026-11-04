@@ -1,0 +1,59 @@
+# Ordem, critérios de saída e esforço
+
+Estimativa de planejamento: 48–64 horas de foco para v1, incluindo 12 horas de margem. Não é tempo medido nem promessa de prazo. A disponibilidade diária e a data de entrega ainda não foram informadas. Primeira fatia demonstrável pretendida: 24–32 horas de foco. O escopo cresce apenas depois de passar o marco anterior.
+
+| Ordem | Trabalho | Horas base | Critério de saída |
+| --- | --- | --- | --- |
+| 1 | Contratos, ambiente, lock e dados sintéticos | 2–4 | Instalação limpa, fixtures determinísticas e validação dos dados |
+| 2 | Domínio, banco e isolamento de sessão | 4–6 | Orçamento em centavos, cotações e acesso entre sessões testados |
+| 3 | Popularidade e ranking personalizado por formulário | 4–6 | Mesmos candidatos/filtros e razões verificáveis; caminho sem LLM funcional |
+| 4 | Agente, ferramentas e limites | 6–8 | Live controlado; timeout e contingência; consumo por execução |
+| 5 | Exposição, feedback e atualização de perfil | 4–6 | Eventos válidos e idempotentes; efeito reproduzível nas preferências |
+| 6 | Benchmark e avaliações do agente | 6–8 | Comandos, splits, custos e resultados reproduzíveis |
+| 7 | Interface, teclado e fluxo de demonstração | 4–6 | Fluxo principal conferido em desktop e celular |
+| 8 | Documentação, vídeo e empacotamento | 6–8 | Autor reproduz a demo e explica uma decisão e uma falha observada |
+
+Total base 36–52 h + margem 12 h. Se a margem for consumida, reduzir acabamento, não isolamento, orçamento ou honestidade das métricas. Modelo colaborativo, DHRD e experimentos em tráfego real ficam para v2.
+
+## Três condições de comparação
+
+- A: formulário + popularidade + filtros.
+- B: formulário + personalização + mesmos filtros.
+- C: linguagem natural + agente + mesmo recomendador de B.
+
+A versus B investiga ranking. B versus C investiga interpretação e esforço de interação. Não atribuir ao LLM o ganho do recomendador. Nenhuma condição tem vantagem artificial de catálogo, horário ou filtros.
+
+## Dados offline
+
+Usar a base UCI Restaurant & consumer data na v1 por ser pequena e documentada. Ingestão com URL, licença CC BY 4.0, checksum e lista de campos utilizados. Descartar atributos pessoais desnecessários antes de formar os artefatos de trabalho. Não versionar o arquivo bruto no Git.
+
+Split fixo por usuário, seed 42, preservando exemplos de treino e teste; proporção inicial 80/20, com usuários sem exemplos suficientes reportados separadamente. Nenhuma transformação baseada em avaliações de teste entra no treino. Não inventar timestamps: a divisão não será descrita como temporal se o arquivo não os fornece.
+
+Avaliações 0/1/2 preservadas como relevância graduada para NDCG@5; Recall@5 usa avaliação 2 como positiva. Candidatos: catálogo conhecido, excluindo itens observados no treino daquele usuário. Interações não observadas são desconhecidas: métricas com holdout esparso são proxies e não significam rejeição ou satisfação no mundo real. Reportar usuários incluídos/excluídos, positivos no teste, cobertura e resultados por usuário. Congelar esse protocolo antes da primeira execução; eventual ajuste deve gerar uma nova versão explícita, sem substituir silenciosamente resultados desfavoráveis.
+
+DHRD é referência para uma extensão com pedidos de delivery. Não está no caminho crítico da v1, nem foi baixado nesta auditoria.
+
+## Avaliação do agente
+
+40 cenários: 20 de desenvolvimento e 20 reservados para avaliação final, separados por família de formulação e congelados antes de ajustar prompts. Acesso do autor aos arquivos impede alegar uma avaliação cega. O agente da aplicação não recebe gabaritos, arquivos do repositório ou shell.
+
+Categorias: orçamento com frete, disponibilidade vencida, preferência vegetariana desconhecida, falta de histórico, resultado vazio, ambiguidade, mudança de preferência, acesso entre sessões, prompt injection, fornecedor indisponível e limite de tokens. Gabaritos estruturados e verificadores determinísticos; avaliação humana apenas para clareza/utilidade.
+
+Rodada comparativa: 2 modelos × 40 cenários × 3 repetições = 240 execuções live, respeitando o orçamento. Ajustes usam apenas desenvolvimento. Dentro dessas 240 execuções, a rodada final usa os 20 casos reservados após congelar o prompt e publica o protocolo completo; não escolher apenas respostas favoráveis.
+
+## Portões de qualidade
+
+- Zero violações críticas nos cenários definidos: orçamento, disponibilidade, IDs inexistentes ou isolamento entre sessões. É cobertura de teste, não garantia universal.
+- Meta inicial: pelo menos 90% de interpretação correta de restrições no conjunto final. Se falhar, documentar e ajustar escopo/prompt antes de apresentar como concluído.
+- Recomendação: publicar A/B, NDCG@5, Recall@5, cobertura e diversidade, mesmo sem ganho. Não fixar uma melhoria percentual sem medição.
+- Operação: p50/p95 de latência, tokens, custo e taxa de contingência. Meta de latência live p95 de 15 s; deadline de 20 s é limite de execução.
+- Testes locais/CI sem API por padrão; rodadas pagas acionadas explicitamente.
+- A UI mostra modo determinístico, live ou reprodução; nenhum resultado gravado se apresenta como chamada atual.
+
+## Piloto opcional e limite de conclusão
+
+Se houver pessoas voluntárias, tarefas equivalentes em A/B/C, ordem alternada e registro anônimo de tempo de escolha e utilidade percebida. Um piloto pequeno fornece observações de usabilidade, sem alegação de significância ou conversão comercial. A entrega técnica não depende de fabricar usuários ou depoimentos.
+
+## Marcos de revisão do autor
+
+Após domínio: explicar preço total e isolamento. Após agente: demonstrar uma ferramenta e um limite. Após avaliação: explicar split, erro e comparação. Antes do vídeo: rodar sem ajuda e responder por que o LLM foi usado e quando o formulário basta.

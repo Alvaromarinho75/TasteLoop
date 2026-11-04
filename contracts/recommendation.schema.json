@@ -1,0 +1,10 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "status": {"type": "string", "enum": ["ready", "clarify", "empty", "fallback"]},
+    "offer_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
+    "clarification": {"type": ["string", "null"]}
+  },
+  "required": ["status", "offer_ids", "clarification"]
+}
