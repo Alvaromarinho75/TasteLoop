@@ -199,6 +199,20 @@ migração explícita. Não há migração/reset automático. Todas as operaçõ
 verificam a versão. Comandos de manutenção devem ser executados sequencialmente;
 não há retries automáticos para contenção de importações concorrentes.
 
-T1 e T2 aprovadas. T3 e sessões de visitantes não iniciadas.
+T1, T2 e T3 aprovadas. Regras da T3 em `tasteloop.pricing`:
+`total_cents(price_cents, fee_cents)` soma valores inteiros entre 0 e 2**63-1,
+rejeitando também overflow da soma; `fits_budget(total, max_total_cents)` usa
+limite inclusivo e valida ambos os valores. Não há conversão de strings,
+floats, Decimal ou booleanos em dinheiro. `validate_cents(value)` expõe essa
+mesma validação para futuros consumidores.
+
+`is_quote_current(quote, at=instante_utc)` exige datetime aware em UTC e usa
+`updated_at <= at < valid_until`. Assim, no instante exato de expiração a
+cotação já não está válida. Use a referência explícita do snapshot sintético;
+nenhuma dessas funções lê o relógio atual. São regras escalares: selecionar
+oferta e cotação da mesma área/snapshot é responsabilidade do futuro serviço;
+validade temporal não implica elegibilidade por disponibilidade, ETA ou dieta.
+Não há ranking ou nova API nesta etapa. T4 e sessões de visitantes não iniciadas.
 Evidências em [reports/phase-2-infrastructure.md](reports/phase-2-infrastructure.md)
-e [reports/phase-2-catalog-persistence.md](reports/phase-2-catalog-persistence.md).
+e [reports/phase-2-catalog-persistence.md](reports/phase-2-catalog-persistence.md);
+T3 em [reports/phase-2-money-quotes.md](reports/phase-2-money-quotes.md).

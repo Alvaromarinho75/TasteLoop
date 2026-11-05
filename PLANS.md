@@ -1,9 +1,10 @@
 # Plano de execução
 
-Atualização: 4/11/2026. Fase atual: Fase 2, T2 (persistência do catálogo).
+Atualização: 5/11/2026. Fase atual: Fase 2, T3 (dinheiro e cotações).
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
-T1 encerrada pelo autor no commit fb2df21. T2 aprovada após revisão e correção CLI;
-T3 e funcionalidades de produto não iniciadas.
+T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
+T3 aprovada pelo autor com correções P3 e commit local autorizado;
+T4 e funcionalidades de recomendação não iniciadas.
 
 - [x] Auditar propostas, selecionar TasteLoop e registrar referências.
 - [x] Definir arquitetura, avaliações, modelos, papéis, orçamento e evidências.
@@ -110,3 +111,20 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   T2 aprovada pelo autor com correção de init --catalog e commit local autorizado.
   View legada mantida conforme decisão explícita; sem ampliar validação de schema.
   T3 não iniciada.
+
+## Fase 2 — T3
+
+- Regras puras em pricing.py: validação estrita de centavos no intervalo inteiro
+  SQLite, soma exata com rejeição de overflow, orçamento inclusivo e validade
+  de cotação no intervalo updated_at <= at < valid_until, somente UTC explícito.
+- Sem mudança de schema, snapshots, fixtures ou regras de persistência. Sem
+  relógio implícito, ranking, rotas, sessões, perfis ou agente conversacional.
+- Testes incluem limites 4000/4001, microssegundos, tipos inválidos, overflow,
+  intervalos temporais e execução das regras após reabertura dos snapshots.
+- Reviewer realmente executado por pedido do autor: sem defeito funcional
+  demonstrado; dois P3 nos testes corrigidos. Oráculo signed64 independente e
+  offsets não UTC nos dois campos da cotação; mutações em memória detectadas.
+  pricing.py preservado. Correção sem outro subagente.
+- Autor aprovou T3 condicionada às correções, com commit local de encerramento
+  autorizado. Sem push, merge, chamadas pagas ou T4. Evidências em
+  [reports/phase-2-money-quotes.md](reports/phase-2-money-quotes.md).
