@@ -1,6 +1,7 @@
 # Plano de execução
 
-Atualização: 5/11/2026. Fase 2 concluída e aprovada; Fase 3 não iniciada.
+Atualização: 5/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
+oficialmente aprovada e encerrada. T2 e recomendações não iniciadas.
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
 T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
@@ -103,6 +104,29 @@ anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu esc
   para T2, push ou chamadas pagas.
 
 Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registrar comandos e artefatos nas evidências, não repetir logs completos aqui. Estimativas e critérios em [docs/03-roadmap-evaluation.md](docs/03-roadmap-evaluation.md).
+
+## Fase 3 — T1: contratos e protocolo
+
+- Planejamento aprovado pelo autor: popularidade sintética separada, schema v2
+  preservado; categorias/contexto, novidade zero sem redistribuição e variedade
+  adiada; formulário mínimo, com feedback/histórico/estatística posteriores.
+- Publicação da base `0ab862399a9e601c30fbf6c03392f273a89c6dbc` e visibilidade
+  privada confirmadas diretamente no GitHub antes de editar arquivos.
+  Branch local `codex/phase-3-contracts-protocol` criada dessa base exata.
+  Sandbox bloqueou index.lock; criação repetida com permissão adicional e sucesso.
+- [Protocolo v1](docs/08-phase-3-protocol.md): contratos textuais HTTP/serviço,
+  precedência, elegibilidade, fallback, critérios e comparação com contexto e
+  candidatos exatamente iguais. Ranking completo separado da projeção por
+  restaurante e do corte de exibição em três, preservando avaliação futura @5.
+- T1 documental oficialmente aprovada pelo autor, incluindo escopo, decisões,
+  comparação A/B, critérios e limitações. Encerramento com commit local autorizado.
+  Sem alteração de código,
+  contratos JSON de agente, schema, fixtures ou dependências. Sem T2, algoritmos,
+  UI, avaliação, push, merge ou chamadas pagas; R$ 0 preservado.
+- Verificações T1: validate_plan passou (25 Markdown, 7 TOML, 3 JSON), Ruff
+  check e format --check passaram (19 arquivos), git diff --check passou.
+  Diff documental e protocolo novo inspecionados. Sem pytest nesta tarefa
+  documental; os 223 testes são evidência histórica da Fase 2, não nova execução.
 
 ## Fase 2 — T2
 

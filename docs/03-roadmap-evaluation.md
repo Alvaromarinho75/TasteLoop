@@ -3,7 +3,9 @@
 Estado em 5/11/2026: Fases 1 e 2 concluídas e aprovadas pelo autor. Critérios
 de domínio, banco, dinheiro/cotações e isolamento verificados na
 [auditoria T6](../reports/phase-2-integration-audit.md), incluindo correção P2,
-223 testes aprovados e revisão independente. Fase 3 não iniciada. As horas
+223 testes aprovados e revisão independente. T1 documental da Fase 3 aprovada e
+encerrada; T2 não iniciada. Planejamento e [protocolo v1](08-phase-3-protocol.md)
+aprovados; algoritmos e formulário ainda não implementados. As horas
 abaixo continuam estimativas de planejamento, não esforço medido.
 
 Restrição vigente desde 5/11/2026: orçamento adicional R$ 0 em desenvolvimento,
@@ -34,6 +36,13 @@ Total base 36–52 h + margem 12 h. Se a margem for consumida, reduzir acabament
 - C: linguagem natural + agente + mesmo recomendador de B.
 
 A versus B investiga ranking. B versus C investiga interpretação e esforço de interação. Não atribuir ao LLM o ganho do recomendador. Nenhuma condição tem vantagem artificial de catálogo, horário ou filtros.
+
+Na comparação pareada da Fase 3, A/B recebem exatamente o mesmo contexto efetivo
+e os mesmos candidatos elegíveis. Scores são heurísticos, não probabilidades;
+novidade permanece zero, sem redistribuição de peso. O ranking interno completo
+é separado da projeção por restaurante e das até três ofertas exibidas. Avaliação
+futura @5 não pode consumir apenas esse corte; unidade e projeção do benchmark
+serão congeladas no protocolo da Fase 6, sem implementar avaliação agora.
 
 ## Dados offline
 
