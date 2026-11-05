@@ -193,11 +193,20 @@ conteúdo divergente com essa identidade é rejeitado, sem sobrescrita. Para uma
 mudança intencional, gere outro snapshot com metadados distintos e revisão explícita.
 `--catalog` é obrigatório para `import` e rejeitado por `init`.
 
-Schema v1 é criado somente em banco sem tabelas. A inicialização repetida valida
+Schema v2 é criado somente em banco sem tabelas. A inicialização repetida valida
 a versão; banco não versionado com tabelas, incompleto ou de outra versão exige
 migração explícita. Não há migração/reset automático. Todas as operações do catálogo
 verificam a versão. Comandos de manutenção devem ser executados sequencialmente;
 não há retries automáticos para contenção de importações concorrentes.
+Para banco v1 da T2/T3, feche os consumidores e execute explicitamente:
+
+```powershell
+uv run --locked --offline python -m tasteloop.catalog_store migrate
+```
+
+A migração v1 -> v2 adiciona sessões/perfis e atualiza a versão na mesma
+transação, preservando o catálogo. `init` e operações normais não migram bancos.
+O comando não cria arquivo ausente e rejeita versões/layouts desconhecidos.
 
 T1, T2 e T3 aprovadas. Regras da T3 em `tasteloop.pricing`:
 `total_cents(price_cents, fee_cents)` soma valores inteiros entre 0 e 2**63-1,
@@ -212,7 +221,24 @@ cotação já não está válida. Use a referência explícita do snapshot sint�
 nenhuma dessas funções lê o relógio atual. São regras escalares: selecionar
 oferta e cotação da mesma área/snapshot é responsabilidade do futuro serviço;
 validade temporal não implica elegibilidade por disponibilidade, ETA ou dieta.
-Não há ranking ou nova API nesta etapa. T4 e sessões de visitantes não iniciadas.
+Não há ranking ou nova API nesta etapa.
+
+T4 aprovada: `SessionStore(db)` em `tasteloop.sessions` usa
+relógio UTC real por padrão, separado da referência sintética. `create(snapshot_id,
+persona_id)` copia a persona e devolve `CreatedSession`; o token secreto em
+`.token` é entregue somente nessa criação e deve ser protegido pelo consumidor.
+Não o registre em logs. O banco contém apenas SHA-256 do token aleatório de
+32 bytes; o ID interno não é credencial. `authenticate(token)`,
+`read_profile(token)`, `replace_preferences(token, Preferences(...))` e
+`delete(token)` validam a sessão em cada transação, sem aceitar ID-alvo.
+Perfil é persistido/versionado, com pesos derivados inicialmente vazios.
+Excluir uma sessão válida remove seu perfil por cascata e preserva o catálogo.
+
+A expiração é absoluta em 24 horas, inclusive na fronteira exata, sem renovação
+por acesso/alteração. Sessão expirada não autoriza operação; expiração não apaga
+fisicamente os registros. Limpeza administrativa de expirados permanece futura.
+Não há HTTP, cookies, Origin/CSRF ou endpoints de sessão nesta T4; T5 não iniciada.
 Evidências em [reports/phase-2-infrastructure.md](reports/phase-2-infrastructure.md)
 e [reports/phase-2-catalog-persistence.md](reports/phase-2-catalog-persistence.md);
-T3 em [reports/phase-2-money-quotes.md](reports/phase-2-money-quotes.md).
+T3 em [reports/phase-2-money-quotes.md](reports/phase-2-money-quotes.md) e
+T4 em [reports/phase-2-sessions-profiles.md](reports/phase-2-sessions-profiles.md).

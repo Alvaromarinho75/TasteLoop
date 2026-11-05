@@ -1,10 +1,10 @@
 # Plano de execução
 
-Atualização: 5/11/2026. Fase atual: Fase 2, T3 (dinheiro e cotações).
+Atualização: 5/11/2026. Fase atual: Fase 2, T4 (sessões e perfis).
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
-T3 aprovada pelo autor com correções P3 e commit local autorizado;
-T4 e funcionalidades de recomendação não iniciadas.
+T3 encerrada e publicada no commit 2e6827c. T4 aprovada com correção P3 e commit local autorizado;
+T5 e funcionalidades de recomendação não iniciadas.
 
 - [x] Auditar propostas, selecionar TasteLoop e registrar referências.
 - [x] Definir arquitetura, avaliações, modelos, papéis, orçamento e evidências.
@@ -128,3 +128,24 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
 - Autor aprovou T3 condicionada às correções, com commit local de encerramento
   autorizado. Sem push, merge, chamadas pagas ou T4. Evidências em
   [reports/phase-2-money-quotes.md](reports/phase-2-money-quotes.md).
+
+## Fase 2 — T4
+
+- Schema v2: sessões com hash de token e perfis copiados da persona, vinculados
+  ao snapshot por FKs compostas. Migração v1 -> v2 explícita/transacional,
+  com rollback de DDL e preservação dos snapshots; abertura normal não migra.
+- Serviço autoriza toda operação por token aleatório de 32 bytes, sem ID-alvo;
+  expiração absoluta de 24 h no relógio UTC real/injetável e exclusão em cascata.
+- Preferências persistidas/versionadas por sessão; pesos derivados vazios,
+  sem inferência ou feedback. Sem HTTP, cookies, Origin/CSRF ou endpoints T5.
+- Falha observada/corrigida antes da entrega: revalidação por JSON podia converter
+  bool inserido via model_copy em inteiro. Substituída por validação dos valores
+  Python sem conversão; teste de atualização inválida preserva os dois perfis.
+- Reviewer executado por pedido do autor: sem defeito funcional demonstrado;
+  P3 de reexecução da migração com tabelas privadas vazias corrigido no teste.
+  Duas sessões, perfil atualizado, versões/expirações e dois snapshots preservados.
+  Mutação destrutiva em memória detectada; implementação preservada na correção.
+- Sem skill adicional com vantagem concreta ou dependências novas. Correção sem
+  outro subagente. Autor autorizou commit local após verificações; sem push,
+  merge, chamadas pagas ou T5. T4 aprovada com essa condição;
+  testes e limites em [reports/phase-2-sessions-profiles.md](reports/phase-2-sessions-profiles.md).

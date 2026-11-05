@@ -7,7 +7,13 @@ from hashlib import sha256
 from pathlib import Path
 
 from tasteloop.catalog import Catalog
-from tasteloop.catalog_schema import COLLECTIONS, initialize_schema, require_schema, snapshots
+from tasteloop.catalog_schema import (
+    COLLECTIONS,
+    initialize_schema,
+    migrate_schema,
+    require_schema,
+    snapshots,
+)
 from tasteloop.database import Database, DatabaseConfig
 
 
@@ -111,11 +117,11 @@ class CatalogStore:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["init", "import"])
+    parser.add_argument("command", choices=["init", "import", "migrate"])
     parser.add_argument("--catalog", type=Path)
     args = parser.parse_args()
-    if args.command == "init" and args.catalog is not None:
-        parser.error("init does not accept --catalog; use import --catalog FILE")
+    if args.command != "import" and args.catalog is not None:
+        parser.error(f"{args.command} does not accept --catalog; use import --catalog FILE")
     if args.command == "import" and args.catalog is None:
         parser.error("import requires --catalog FILE")
     database = Database(DatabaseConfig.from_environment())
@@ -123,6 +129,8 @@ def main() -> None:
         if args.command == "init":
             database.initialize_storage()
             initialize_schema(database)
+        elif args.command == "migrate":
+            migrate_schema(database)
         else:
             catalog = Catalog.model_validate_json(args.catalog.read_bytes())
             print(CatalogStore(database).import_catalog(catalog))
