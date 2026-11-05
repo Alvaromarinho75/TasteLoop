@@ -17,3 +17,5 @@ data/session/
 reports/private/
 artifacts/private/
 node_modules/
+dist/
+*.egg-info/

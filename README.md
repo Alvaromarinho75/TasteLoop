@@ -2,7 +2,7 @@
 
 **Recomendações de refeições com contexto, evidências e feedback.**
 
-Projeto de portfólio em fase de planejamento. A planta está pronta; a aplicação e os experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
+Projeto de portfólio no início da Fase 1. A planta e a fundação Python estão prontas; recomendações e experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
 
@@ -40,6 +40,53 @@ python scripts/validate_plan.py
 
 O comando valida os arquivos de planejamento e a consistência das configurações. Ele não executa a aplicação, não testa a qualidade dos modelos e não realiza chamadas à API.
 
+## Ambiente de desenvolvimento
+
+Pré-requisitos: Python 3.12.16 e uv 0.13.7. A `.python-version` seleciona o Python
+do projeto; o Python global não precisa ser alterado. As dependências diretas e
+transitivas estão resolvidas em `uv.lock`. SQLite vem com o Python.
+
+No PowerShell, na raiz do repositório:
+
+```powershell
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'artifacts/private/uv-cache'
+$env:UV_PYTHON_DOWNLOADS = 'never'
+uv sync --locked
+```
+
+Se uv não estiver no PATH desta sessão, use o executável instalado, por exemplo
+`& "$env:LOCALAPPDATA/Microsoft/WinGet/Links/uv.exe"`, no lugar de `uv`.
+O primeiro sync requer acesso ao PyPI. `.venv/` e o cache privado não são versionados.
+
+Após instalar, as verificações são offline e não exigem chave OpenAI:
+
+```powershell
+uv sync --locked --offline
+uv run --locked --offline pytest
+uv run --locked --offline ruff check .
+uv run --locked --offline ruff format --check .
+uv run --locked --offline python scripts/validate_plan.py
+git diff --check
+```
+
+Para iniciar somente o serviço local mínimo:
+
+```powershell
+uv run --locked --offline uvicorn tasteloop.main:app --host 127.0.0.1 --port 8000
+```
+
+`GET /health` retorna `{"status":"ok"}`. O serviço ainda não possui catálogo,
+banco de domínio, agente ou interface. O teste usa o cliente ASGI em memória e
+bloqueia conexões externas durante a inicialização e a requisição. Conexões de
+loopback são permitidas para o funcionamento interno do asyncio no Windows.
+
+Fluxo conferido nas documentações oficiais de
+[lock e sync do uv](https://docs.astral.sh/uv/concepts/projects/sync/),
+[variáveis de ambiente do uv](https://docs.astral.sh/uv/reference/environment/) e
+[testes do FastAPI](https://fastapi.tiangolo.com/tutorial/testing/).
+
 ## Próxima entrega
 
-Domínio e catálogo reproduzível, seguido de uma recomendação por formulário com filtros de orçamento, disponibilidade e entrega. A camada conversacional entra depois que esse caminho puder ser testado de ponta a ponta.
+Catálogo sintético determinístico e contratos de dados, com validação de IDs,
+preços em centavos e cotações. Essa próxima fatia depende da revisão da fundação;
+a Fase 1 só estará concluída com fixtures determinísticas e validação dos dados.

@@ -5,7 +5,15 @@ import re
 import tomllib
 
 root = Path(__file__).resolve().parents[1]
-files = list(root.rglob('*.md'))
+excluded_dirs = {
+    '.git', '.venv', 'artifacts', 'node_modules', '__pycache__',
+    '.pytest_cache', '.ruff_cache', '.hypothesis', 'dist',
+}
+project_files = []
+for directory, dirs, filenames in root.walk():
+    dirs[:] = [name for name in dirs if name not in excluded_dirs]
+    project_files.extend(directory / name for name in filenames)
+files = [path for path in project_files if path.suffix == '.md']
 for path in files:
     if '.git' in path.parts:
         continue
@@ -16,7 +24,7 @@ for path in files:
         local = (path.parent / target.split('#')[0]).resolve()
         assert local.exists(), f'{path}: missing target {target}'
 
-configs = list(root.rglob('*.toml'))
+configs = [path for path in project_files if path.suffix == '.toml']
 parsed = {path.relative_to(root).as_posix(): tomllib.loads(path.read_text(encoding='utf-8')) for path in configs}
 roles = [value for key, value in parsed.items() if key.startswith('.codex/agents/')]
 assert len(roles) == 4
