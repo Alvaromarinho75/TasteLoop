@@ -1,9 +1,9 @@
 # Plano de execução
 
-Atualização: 4/11/2026. Fase atual: Fase 2, somente T1 (infraestrutura SQLite).
+Atualização: 4/11/2026. Fase atual: Fase 2, T2 (persistência do catálogo).
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
-T1 aprovada pelo autor com correção P3 concluída; commit local autorizado.
-T2 e funcionalidades de produto não iniciadas.
+T1 encerrada pelo autor no commit fb2df21. T2 aprovada após revisão e correção CLI;
+T3 e funcionalidades de produto não iniciadas.
 
 - [x] Auditar propostas, selecionar TasteLoop e registrar referências.
 - [x] Definir arquitetura, avaliações, modelos, papéis, orçamento e evidências.
@@ -93,3 +93,20 @@ T2 e funcionalidades de produto não iniciadas.
   para T2, push ou chamadas pagas.
 
 Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registrar comandos e artefatos nas evidências, não repetir logs completos aqui. Estimativas e critérios em [docs/03-roadmap-evaluation.md](docs/03-roadmap-evaluation.md).
+
+## Fase 2 — T2
+
+- Persistência relacional completa de snapshots, restaurantes, ofertas, áreas,
+  cotações e personas, com chaves/FKs incluindo snapshot_id, ordem preservada e
+  reconstrução validada pelo contrato Pydantic e checksum histórico.
+- Importação transacional e idempotente; divergência de conteúdo rejeitada,
+  inclusive se os dados persistidos forem alterados fora do repositório.
+- Schema v1 inicializado explicitamente apenas em banco vazio, validado em toda
+  operação do catálogo. Sem migrações automáticas ou descarte de dados.
+- Sem novas dependências, alterações à T1, ranking, soma/orçamento T3, sessões,
+  push, merge ou chamadas pagas nesta tarefa. Implementação sem subagentes;
+  revisão independente delegada ao reviewer por pedido do autor.
+- Testes e limitações em [reports/phase-2-catalog-persistence.md](reports/phase-2-catalog-persistence.md).
+  T2 aprovada pelo autor com correção de init --catalog e commit local autorizado.
+  View legada mantida conforme decisão explícita; sem ampliar validação de schema.
+  T3 não iniciada.

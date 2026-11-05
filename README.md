@@ -2,7 +2,7 @@
 
 **Recomendações de refeições com contexto, evidências e feedback.**
 
-Projeto de portfólio na Fase 1. A planta, a fundação Python e o catálogo sintético estão implementados; recomendações e experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
+Projeto de portfólio na Fase 2. A planta, a fundação Python, o catálogo sintético e sua persistência estão implementados. Recomendações e experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
 
@@ -160,7 +160,7 @@ nova versão do catálogo e atualização explícita do checksum e das evidênci
 ## Próxima entrega
 
 A infraestrutura SQLite da Fase 2/T1 está disponível em `tasteloop.database`,
-sem integração ao serviço HTTP ou tabelas de domínio. Configure
+sem integração ao serviço HTTP. A T2 adiciona schema e persistência do catálogo. Configure
 `TASTELOOP_DB_PATH` com um caminho absoluto. Sem override, o padrão é
 `LOCALAPPDATA/TasteLoop/tasteloop.sqlite3` no Windows,
 `~/Library/Application Support/TasteLoop/tasteloop.sqlite3` no macOS e
@@ -173,10 +173,32 @@ fora de pastas sincronizadas; o código não detecta provedores de sincronizaç�
 conteúdo existente. `with db.transaction() as session:` fornece uma sessão ORM
 independente, com commit em sucesso, rollback em falha e fechamento ao sair.
 O proprietário do engine chama `db.close()` ao encerrar. A abertura normal exige
-arquivo existente. Inicialização de schema e comando de carga ficam para T2.
+arquivo existente. O catálogo usa SQLAlchemy Core para tabelas e operações em lote,
+com o mesmo engine e controle transacional da T1.
 Os testes usam apenas arquivos temporários privados, sem criar o banco padrão.
 
-Após revisão do catálogo: domínio persistido e isolamento de sessão da Fase 2,
-com testes de dinheiro, cotações e acesso entre sessões. Somente T1 implementada;
-as demais tarefas aguardam aprovação. Evidências em
-[reports/phase-2-infrastructure.md](reports/phase-2-infrastructure.md).
+Para criar explicitamente arquivo/schema e importar um catálogo já exportado,
+com o ambiente uv acima (e, opcionalmente, TASTELOOP_DB_PATH absoluto):
+
+```powershell
+uv run --locked --offline python -m tasteloop.catalog_store init
+uv run --locked --offline python -m tasteloop.fixtures --seed 42 --output artifacts/private/catalog-seed-42.json
+uv run --locked --offline python -m tasteloop.catalog_store import --catalog artifacts/private/catalog-seed-42.json
+```
+
+Importar imprime o ID do snapshot; repetir os mesmos dados retorna o mesmo ID,
+sem duplicação. `CatalogStore(db).load(snapshot_id)` recupera o contrato completo
+e verifica seu checksum. Identidade deriva de versão, seed e referência UTC;
+conteúdo divergente com essa identidade é rejeitado, sem sobrescrita. Para uma
+mudança intencional, gere outro snapshot com metadados distintos e revisão explícita.
+`--catalog` é obrigatório para `import` e rejeitado por `init`.
+
+Schema v1 é criado somente em banco sem tabelas. A inicialização repetida valida
+a versão; banco não versionado com tabelas, incompleto ou de outra versão exige
+migração explícita. Não há migração/reset automático. Todas as operações do catálogo
+verificam a versão. Comandos de manutenção devem ser executados sequencialmente;
+não há retries automáticos para contenção de importações concorrentes.
+
+T1 e T2 aprovadas. T3 e sessões de visitantes não iniciadas.
+Evidências em [reports/phase-2-infrastructure.md](reports/phase-2-infrastructure.md)
+e [reports/phase-2-catalog-persistence.md](reports/phase-2-catalog-persistence.md).
