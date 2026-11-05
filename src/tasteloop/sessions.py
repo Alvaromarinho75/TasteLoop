@@ -161,6 +161,30 @@ class SessionStore:
                 }
             )
 
+    def read_catalog_profile(self, token: str):
+        """Read the authorized snapshot and profile in one SQLite transaction.
+
+        No caller-selected snapshot, clock or target identity. Authorization is
+        checked at this read; returned data does not grant future authorization.
+        """
+        with self.database.engine.begin() as connection:
+            require_schema(connection)
+            session = self._authorize(connection, token)
+            catalog = _load(connection, session.snapshot_id)
+            row = (
+                connection.execute(profiles.select().where(profiles.c.session_id == session.id))
+                .mappings()
+                .one()
+            )
+            profile = PreferenceProfile.model_validate(
+                {
+                    key: value
+                    for key, value in row.items()
+                    if key not in ("session_id", "snapshot_id")
+                }
+            )
+            return catalog, profile
+
     def replace_preferences(self, token: str, preferences: Preferences) -> None:
         # Validate raw Python values: JSON serialization can turn a bool in an
         # unvalidated int field into 1, hiding an invalid input before validation.

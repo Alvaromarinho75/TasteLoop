@@ -1,9 +1,10 @@
 # Fase 3 — contratos e protocolo v1
 
 Data: 5/11/2026. Planejamento e T1 documental oficialmente aprovados pelo autor;
-T1 encerrada com commit local autorizado. T2 não iniciada. Este documento
-especifica comportamento futuro: não
-implementa filtros, ranking, endpoints, interface ou avaliação.
+T1 encerrada no commit `a2d3994ad82c7180ca3fd12fec9eae8bd0b963a6`. T2 de
+elegibilidade comum aprovada e encerrada após correção P3; [evidências T2](../reports/phase-3-eligibility.md).
+Este documento permanece o contrato normativo. Ranking, endpoints de
+recomendação, interface e avaliação permanecem futuros.
 
 Base: `0ab862399a9e601c30fbf6c03392f273a89c6dbc`, encerramento aprovado da Fase 2.
 Antes de editar arquivos, o coordenador confirmou pelo conector GitHub que
@@ -200,5 +201,6 @@ A/B funcional nesta fase não substitui benchmark, piloto ou avaliação estatí
 
 Sem ambiguidade bloqueante para T2 sob estas regras. O adaptador conversacional
 e a unidade/projeção da avaliação histórica são decisões futuras explícitas.
-Código, schemas executáveis, fixture e testes comportamentais permanecem por
-implementar; esta documentação não é evidência de comportamento funcionando.
+Na T1, código, schemas executáveis, fixture e testes comportamentais estavam por
+implementar. A T2 acrescenta somente o serviço de elegibilidade e seus testes;
+os resultados executados são registrados separadamente no relatório T2.

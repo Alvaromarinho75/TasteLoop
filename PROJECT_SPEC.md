@@ -6,6 +6,8 @@ perfis e API de sessão disponíveis; recomendações e conversação ainda plan
 [reports/phase-2-integration-audit.md](reports/phase-2-integration-audit.md).
 Planejamento da Fase 3 aprovado; T1 documental oficialmente aprovada e encerrada,
 com contratos e critérios no [protocolo v1](docs/08-phase-3-protocol.md).
+T2 de elegibilidade comum aprovada e encerrada após P3, sem ranking ou nova API;
+evidências em [reports/phase-3-eligibility.md](reports/phase-3-eligibility.md).
 
 **Propósito:** demonstrar a construção de um produto de IA que transforma uma intenção em recomendações válidas, registra feedback e mede o que melhora, com custo e permissões controlados.
 

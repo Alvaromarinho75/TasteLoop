@@ -1,13 +1,14 @@
 # Plano de execução
 
 Atualização: 5/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
-oficialmente aprovada e encerrada. T2 e recomendações não iniciadas.
+oficialmente aprovada e encerrada. T2 de elegibilidade aprovada e encerrada após P3;
+ranking e recomendações HTTP não iniciados.
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
 T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
 T5 encerrada/publicada em bce5ce2. T6 e encerramento técnico da Fase 2
 oficialmente aprovados pelo autor após correção P2 na importação programática.
-Funcionalidades de recomendação não iniciadas.
+Elegibilidade comum concluída; políticas de recomendação não iniciadas.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -127,6 +128,31 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   check e format --check passaram (19 arquivos), git diff --check passou.
   Diff documental e protocolo novo inspecionados. Sem pytest nesta tarefa
   documental; os 223 testes são evidência histórica da Fase 2, não nova execução.
+
+## Fase 3 — T2: elegibilidade comum
+
+- Núcleo puro e serviço autenticado em eligibility.py; leitura de catálogo/perfil
+  na mesma transação em SessionStore. Contexto e candidatos imutáveis, completos
+  e na ordem do catálogo, sem políticas ou corte de exibição.
+- Restrições estritas, herança/override explícitos, vegetarianismo obrigatório
+  preservado, dinheiro/UTC/ETA e integridade antes de filtros. Schema v2,
+  fixtures, dependências e contratos JSON preservados.
+- Testes novos: 68 passaram sem avisos; suíte completa: 291 passaram, incluindo
+  os 223 casos da Fase 2. Ruff check/format passaram (21 arquivos).
+  validate_plan passou (26 Markdown, 7 TOML, 3 JSON); diff --check passou.
+- Implementação e testes inspecionados pelo coordenador, sem subagentes.
+  [Evidências, comandos e limites](reports/phase-3-eligibility.md).
+  Entrega inicial preparada para aprovação; sem T3, nova API, ranking, formulário,
+  push, merge ou chamadas pagas. Orçamento permanente R$ 0 preservado.
+- Reviewer realmente executado em revisão somente leitura: favorável com P3
+  de cobertura de overrides válidos de ETA/área, sem defeito funcional demonstrado.
+  Autor aprovou tecnicamente condicionando encerramento à correção do P3.
+- Correção somente nos testes: ETA35 -> 36, ETA35 -> 34 e central -> norte,
+  com contextos/IDs exatos. Mutantes de ignorar ETA e área válida detectados em
+  memória. Produção preservada, sem novo subagente. 3 testes dirigidos, 71 de
+  elegibilidade e 294 na suíte completa passaram sem avisos. Ruff, formatação,
+  validate_plan e diff --check passaram. Autor autorizou commit local de
+  encerramento após essas verificações; T2 encerrada, T3 não iniciada.
 
 ## Fase 2 — T2
 

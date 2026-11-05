@@ -14,8 +14,9 @@ em SQLite, regras monetárias/cotações, sessões, perfis e API HTTP com isolam
 cookies, Origin e CSRF. Auditoria integrada, correção P2 e parecer independente
 registrados no [relatório T6](reports/phase-2-integration-audit.md).
 Planejamento da Fase 3 aprovado; T1 documental aprovada e encerrada conforme o
-[protocolo v1](docs/08-phase-3-protocol.md). T2 não iniciada; recomendações e
-experimentos ainda serão construídos.
+[protocolo v1](docs/08-phase-3-protocol.md). T2 de elegibilidade comum aprovada e
+encerrada após correção P3, conforme [evidências](reports/phase-3-eligibility.md); ranking,
+API de recomendações, formulário e experimentos ainda serão construídos.
 Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
