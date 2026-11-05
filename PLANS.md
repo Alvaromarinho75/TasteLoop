@@ -2,13 +2,13 @@
 
 Atualização: 5/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
 oficialmente aprovada e encerrada. T2 de elegibilidade aprovada e encerrada após P3;
-ranking e recomendações HTTP não iniciados.
+T3 de popularidade sintética aprovada e encerrada após P3; sem B ou recomendações HTTP.
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
 T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
 T5 encerrada/publicada em bce5ce2. T6 e encerramento técnico da Fase 2
 oficialmente aprovados pelo autor após correção P2 na importação programática.
-Elegibilidade comum concluída; políticas de recomendação não iniciadas.
+Elegibilidade comum e referência A concluídas; B não iniciada.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -153,6 +153,38 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   elegibilidade e 294 na suíte completa passaram sem avisos. Ruff, formatação,
   validate_plan e diff --check passaram. Autor autorizou commit local de
   encerramento após essas verificações; T2 encerrada, T3 não iniciada.
+
+## Fase 3 — T3: referência A sintética
+
+- Fixture artificial separada em data/synthetic, com versão/gerador/seed,
+  snapshot, checksum do catálogo, checksum próprio e contagens por todas as
+  ofertas. Vinculação/verificação explícitas, sem regeneração ou zeros implícitos.
+- Política A recebe elegibilidade comum e fixture vinculada; somente ordena
+  contagem decrescente, total crescente e ID crescente. Candidatos e contexto
+  preservados. Ranking completo separado da projeção por restaurante e corte
+  até três, sem B, API ou UI.
+- Entrega inicial: 28 testes novos passaram; suíte completa: 322 passaram, sem avisos.
+  Ruff check/format passaram (24 arquivos), validate_plan passou (27 Markdown,
+  7 TOML, 3 contratos JSON), diff --check passou. Diff/arquivos novos inspecionados.
+  [Comandos, origem artificial, resultados e limites](reports/phase-3-popularity.md).
+- Implementação inicial sem subagentes ou dependências novas, preparada para aprovação;
+  sem T4, push, merge, chamada paga ou gasto adicional. Schema v2,
+  catálogo histórico e T2 preservados.
+- Inspeção final identificou possibilidade de saída CLI sobre o catálogo de
+  entrada; protegida antes da entrega, com regressão e repetição da suíte.
+- Reviewer realmente executado, somente leitura: favorável com P3 de cobertura
+  dos fatos das razões; nenhum defeito funcional P0/P1/P2 demonstrado. Autor
+  aprovou tecnicamente com encerramento condicionado à correção desse P3.
+- Correção apenas em testes: dois cenários com oráculos independentes e parsing
+  de fatos, sem exigir frases completas. Cinco mutantes do reviewer detectados,
+  mais status vegetariano incorreto. Produção/fixture preservadas por hashes.
+- Pós-correção: 2 testes dirigidos, 30 de popularidade e 324 na suíte completa
+  passaram sem avisos. Ruff, formatação, validate_plan e diff --check passaram;
+  diff/arquivos novos inspecionados. T3 encerrada com commit local autorizado;
+  sem novo subagente na correção, T4, push, merge, instalações ou chamadas pagas.
+- Preparação do commit reproduziu conversão CRLF da fixture via filtro Git;
+  atributo eol=lf restrito a esse arquivo preserva reprodução byte a byte no
+  checkout Windows, sem alterar código ou contagens.
 
 ## Fase 2 — T2
 

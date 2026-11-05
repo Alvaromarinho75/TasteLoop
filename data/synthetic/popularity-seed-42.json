@@ -1,0 +1,251 @@
+{
+  "fixture_version": "synthetic-popularity-v1",
+  "generator_version": "sha256-counts-v1",
+  "origin": "artificial-counts-no-user-data",
+  "seed": 42,
+  "snapshot_id": "55bc598b41ead61102b59df924b64180c3eab30fdb0aba17a155f136613b065a",
+  "catalog_checksum": "c88ee5a0e9dc5bc6558f3732b5f23a23953c1c2fb7c3290d839ff52918199b08",
+  "counts": [
+    {
+      "offer_id": "offer-001",
+      "count": 120
+    },
+    {
+      "offer_id": "offer-002",
+      "count": 165
+    },
+    {
+      "offer_id": "offer-003",
+      "count": 327
+    },
+    {
+      "offer_id": "offer-004",
+      "count": 792
+    },
+    {
+      "offer_id": "offer-005",
+      "count": 586
+    },
+    {
+      "offer_id": "offer-006",
+      "count": 841
+    },
+    {
+      "offer_id": "offer-007",
+      "count": 753
+    },
+    {
+      "offer_id": "offer-008",
+      "count": 549
+    },
+    {
+      "offer_id": "offer-009",
+      "count": 405
+    },
+    {
+      "offer_id": "offer-010",
+      "count": 830
+    },
+    {
+      "offer_id": "offer-011",
+      "count": 240
+    },
+    {
+      "offer_id": "offer-012",
+      "count": 974
+    },
+    {
+      "offer_id": "offer-013",
+      "count": 532
+    },
+    {
+      "offer_id": "offer-014",
+      "count": 691
+    },
+    {
+      "offer_id": "offer-015",
+      "count": 821
+    },
+    {
+      "offer_id": "offer-016",
+      "count": 780
+    },
+    {
+      "offer_id": "offer-017",
+      "count": 88
+    },
+    {
+      "offer_id": "offer-018",
+      "count": 619
+    },
+    {
+      "offer_id": "offer-019",
+      "count": 297
+    },
+    {
+      "offer_id": "offer-020",
+      "count": 695
+    },
+    {
+      "offer_id": "offer-021",
+      "count": 938
+    },
+    {
+      "offer_id": "offer-022",
+      "count": 270
+    },
+    {
+      "offer_id": "offer-023",
+      "count": 972
+    },
+    {
+      "offer_id": "offer-024",
+      "count": 943
+    },
+    {
+      "offer_id": "offer-025",
+      "count": 557
+    },
+    {
+      "offer_id": "offer-026",
+      "count": 107
+    },
+    {
+      "offer_id": "offer-027",
+      "count": 971
+    },
+    {
+      "offer_id": "offer-028",
+      "count": 746
+    },
+    {
+      "offer_id": "offer-029",
+      "count": 70
+    },
+    {
+      "offer_id": "offer-030",
+      "count": 458
+    },
+    {
+      "offer_id": "offer-031",
+      "count": 934
+    },
+    {
+      "offer_id": "offer-032",
+      "count": 58
+    },
+    {
+      "offer_id": "offer-033",
+      "count": 697
+    },
+    {
+      "offer_id": "offer-034",
+      "count": 354
+    },
+    {
+      "offer_id": "offer-035",
+      "count": 787
+    },
+    {
+      "offer_id": "offer-036",
+      "count": 149
+    },
+    {
+      "offer_id": "offer-037",
+      "count": 818
+    },
+    {
+      "offer_id": "offer-038",
+      "count": 227
+    },
+    {
+      "offer_id": "offer-039",
+      "count": 847
+    },
+    {
+      "offer_id": "offer-040",
+      "count": 215
+    },
+    {
+      "offer_id": "offer-041",
+      "count": 446
+    },
+    {
+      "offer_id": "offer-042",
+      "count": 849
+    },
+    {
+      "offer_id": "offer-043",
+      "count": 476
+    },
+    {
+      "offer_id": "offer-044",
+      "count": 758
+    },
+    {
+      "offer_id": "offer-045",
+      "count": 173
+    },
+    {
+      "offer_id": "offer-046",
+      "count": 773
+    },
+    {
+      "offer_id": "offer-047",
+      "count": 973
+    },
+    {
+      "offer_id": "offer-048",
+      "count": 246
+    },
+    {
+      "offer_id": "offer-049",
+      "count": 994
+    },
+    {
+      "offer_id": "offer-050",
+      "count": 450
+    },
+    {
+      "offer_id": "offer-051",
+      "count": 733
+    },
+    {
+      "offer_id": "offer-052",
+      "count": 506
+    },
+    {
+      "offer_id": "offer-053",
+      "count": 890
+    },
+    {
+      "offer_id": "offer-054",
+      "count": 180
+    },
+    {
+      "offer_id": "offer-055",
+      "count": 389
+    },
+    {
+      "offer_id": "offer-056",
+      "count": 806
+    },
+    {
+      "offer_id": "offer-057",
+      "count": 187
+    },
+    {
+      "offer_id": "offer-058",
+      "count": 257
+    },
+    {
+      "offer_id": "offer-059",
+      "count": 978
+    },
+    {
+      "offer_id": "offer-060",
+      "count": 970
+    }
+  ],
+  "checksum": "7f91d263556b5f6b095a6a945890ce67cfbc0d116acd1e6e8e4af7286c5a6c28"
+}

@@ -15,8 +15,10 @@ cookies, Origin e CSRF. Auditoria integrada, correção P2 e parecer independent
 registrados no [relatório T6](reports/phase-2-integration-audit.md).
 Planejamento da Fase 3 aprovado; T1 documental aprovada e encerrada conforme o
 [protocolo v1](docs/08-phase-3-protocol.md). T2 de elegibilidade comum aprovada e
-encerrada após correção P3, conforme [evidências](reports/phase-3-eligibility.md); ranking,
-API de recomendações, formulário e experimentos ainda serão construídos.
+encerrada após correção P3, conforme [evidências](reports/phase-3-eligibility.md).
+T3 de referência A por popularidade artificial aprovada e encerrada após P3:
+[origem, reprodução e evidências](reports/phase-3-popularity.md).
+Personalização B, API de recomendações, formulário e experimentos ainda serão construídos.
 Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”

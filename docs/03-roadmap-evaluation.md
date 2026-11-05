@@ -5,7 +5,8 @@ de domínio, banco, dinheiro/cotações e isolamento verificados na
 [auditoria T6](../reports/phase-2-integration-audit.md), incluindo correção P2,
 223 testes aprovados e revisão independente. T1 documental da Fase 3 aprovada e
 encerrada; T2 de elegibilidade encerrada após P3. Planejamento e [protocolo v1](08-phase-3-protocol.md)
-aprovados; algoritmos e formulário ainda não implementados. As horas
+aprovados; referência A da T3 aprovada e encerrada após P3, sem B ou formulário.
+Evidências no [relatório T3](../reports/phase-3-popularity.md). As horas
 abaixo continuam estimativas de planejamento, não esforço medido.
 
 Restrição vigente desde 5/11/2026: orçamento adicional R$ 0 em desenvolvimento,

@@ -3,7 +3,8 @@
 Data: 5/11/2026. Planejamento e T1 documental oficialmente aprovados pelo autor;
 T1 encerrada no commit `a2d3994ad82c7180ca3fd12fec9eae8bd0b963a6`. T2 de
 elegibilidade comum aprovada e encerrada após correção P3; [evidências T2](../reports/phase-3-eligibility.md).
-Este documento permanece o contrato normativo. Ranking, endpoints de
+Este documento permanece o contrato normativo. T3 de referência A aprovada e
+encerrada após P3; [evidências T3](../reports/phase-3-popularity.md). B, endpoints de
 recomendação, interface e avaliação permanecem futuros.
 
 Base: `0ab862399a9e601c30fbf6c03392f273a89c6dbc`, encerramento aprovado da Fase 2.
@@ -204,3 +205,5 @@ e a unidade/projeção da avaliação histórica são decisões futuras explíci
 Na T1, código, schemas executáveis, fixture e testes comportamentais estavam por
 implementar. A T2 acrescenta somente o serviço de elegibilidade e seus testes;
 os resultados executados são registrados separadamente no relatório T2.
+T3 acrescenta exclusivamente popularidade sintética e referência A, com
+resultados e limites no relatório T3. T4 não iniciada.
