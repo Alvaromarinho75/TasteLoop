@@ -18,6 +18,8 @@ from tasteloop.catalog import (
 )
 
 REFERENCE_AT = datetime(2026, 11, 4, 18, 0, tzinfo=UTC)
+MIN_REFERENCE_AT = datetime.min.replace(tzinfo=UTC) + timedelta(minutes=10)
+MAX_REFERENCE_AT = datetime.max.replace(tzinfo=UTC) - timedelta(minutes=30)
 CATEGORIES = ("brasileira", "italiana", "japonesa", "indiana", "mexicana")
 
 
@@ -25,6 +27,11 @@ def generate_catalog(seed: int = 42, reference_at: datetime = REFERENCE_AT) -> C
     """Use a local PRNG and a fixed reference time, never the wall clock."""
     seed = TypeAdapter(StrictInt).validate_python(seed)
     reference_at = TypeAdapter(UTCDateTime).validate_python(reference_at)
+    if not MIN_REFERENCE_AT <= reference_at <= MAX_REFERENCE_AT:
+        raise ValueError(
+            f"reference_at must be between {MIN_REFERENCE_AT.isoformat()} "
+            f"and {MAX_REFERENCE_AT.isoformat()} (inclusive)"
+        )
     rng = random.Random(seed)
     areas = (
         DemoArea(id="demo-central", name="Centro ficticio"),
@@ -42,7 +49,7 @@ def generate_catalog(seed: int = 42, reference_at: datetime = REFERENCE_AT) -> C
         )
         for i, (name, budget, eta, vegetarian) in enumerate(
             (
-                ("Economia ficticia", 2500, 45, None),
+                ("Economia ficticia", 3000, 45, None),
                 ("Vegetariana ficticia", 4000, 35, True),
                 ("Rapidez ficticia", 5000, 25, False),
                 ("Variedade ficticia", 6000, 60, None),

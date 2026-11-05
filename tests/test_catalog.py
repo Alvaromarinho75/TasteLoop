@@ -2,7 +2,8 @@
 
 import random
 from collections import Counter
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
+from hashlib import sha256
 
 import pytest
 from hypothesis import given, settings
@@ -198,3 +199,58 @@ def test_cli_exports_identical_valid_json(tmp_path):
     assert outputs[0].read_bytes() == outputs[1].read_bytes()
     assert b"\r\n" not in outputs[0].read_bytes()
     assert Catalog.model_validate_json(outputs[0].read_bytes()) == generate_catalog()
+
+
+@pytest.mark.parametrize(
+    "reference_at",
+    [datetime(1, 1, 1, 0, 10, tzinfo=UTC), datetime(9999, 12, 31, 23, 29, 59, 999999, tzinfo=UTC)],
+)
+def test_supported_time_boundaries(reference_at):
+    catalog = generate_catalog(reference_at=reference_at)
+    assert catalog.reference_at == reference_at
+    assert min(q.updated_at for q in catalog.quotes) == reference_at - timedelta(minutes=10)
+    assert max(q.valid_until for q in catalog.quotes) == reference_at + timedelta(minutes=30)
+
+
+@pytest.mark.parametrize(
+    "reference_at",
+    [
+        datetime.min.replace(tzinfo=UTC),
+        datetime(1, 1, 1, 0, 9, 59, 999999, tzinfo=UTC),
+        datetime(9999, 12, 31, 23, 30, tzinfo=UTC),
+        datetime.max.replace(tzinfo=UTC),
+    ],
+)
+def test_rejects_unsupported_time_before_arithmetic(reference_at):
+    with pytest.raises(ValueError, match="reference_at must be between"):
+        generate_catalog(reference_at=reference_at)
+
+
+def test_economy_persona_has_choices_and_tighter_budget_is_empty(catalog):
+    persona = next(p for p in catalog.personas if p.id == "persona-01")
+    offers = {offer.id: offer for offer in catalog.offers}
+    # Independent test oracle for the blueprint filters, not production eligibility code.
+    candidates = {
+        q.offer_id: offers[q.offer_id].price_cents + q.fee_cents
+        for q in catalog.quotes
+        if q.area_id == persona.area_id
+        and offers[q.offer_id].available
+        and q.updated_at <= catalog.reference_at < q.valid_until
+        and q.eta_minutes <= persona.max_eta_minutes
+        and (not persona.vegetarian_required or offers[q.offer_id].vegetarian_status == "yes")
+        and offers[q.offer_id].price_cents + q.fee_cents <= persona.max_total_cents
+    }
+    assert persona.max_total_cents == 3000
+    assert candidates == {"offer-005": 2900, "offer-017": 2850, "offer-059": 2750}
+    assert len({offers[key].restaurant_id for key in candidates}) == 3
+    assert not {key for key, total in candidates.items() if total <= 2500}
+
+
+def test_default_snapshot_matches_historical_reference():
+    catalog = generate_catalog(seed=42)
+    assert catalog.catalog_version == "synthetic-v2"
+    assert catalog.reference_at == datetime(2026, 11, 4, 18, tzinfo=UTC)
+    exported = (catalog.model_dump_json(indent=2) + "\n").encode("utf-8")
+    assert sha256(exported).hexdigest() == (
+        "c88ee5a0e9dc5bc6558f3732b5f23a23953c1c2fb7c3290d839ff52918199b08"
+    )

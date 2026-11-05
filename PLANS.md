@@ -1,13 +1,14 @@
 # Plano de execução
 
 Atualização: 4/11/2026. Fase atual: Fase 1; fundação Python e catálogo sintético
-implementados, sem funcionalidades de recomendação.
+implementados, sem funcionalidades de recomendação. Fase 1 encerrada após revisão
+aprovada e incorporação das melhorias; Fase 2 não iniciada.
 
 - [x] Auditar propostas, selecionar TasteLoop e registrar referências.
 - [x] Definir arquitetura, avaliações, modelos, papéis, orçamento e evidências.
 - [x] Validar ambiente operacional: Git, Python, uv, sandbox, MCP e researcher.
-- [ ] Verificar modelo/esforço efetivos e os outros três subagentes do Codex.
-- [ ] Fase 1: ambiente, contratos e fixtures.
+- [ ] Verificar modelo/esforço efetivos e os papéis builder/evaluator do Codex.
+- [x] Fase 1: ambiente, contratos e fixtures.
 - [ ] Fase 2: domínio, banco e isolamento.
 - [ ] Fase 3: referências A/B por formulário.
 - [ ] Fase 4: agente, ferramentas e limites.
@@ -55,7 +56,17 @@ implementados, sem funcionalidades de recomendação.
 - Verificações: 43 testes do catálogo passaram no sandbox; suíte completa com
   44 testes passou fora dele, com aprovação para o teste ASGI. Ruff, validação da
   planta e diff passaram. Evidências em [reports/phase-1-catalog.md](reports/phase-1-catalog.md).
-- Revisão desta fatia pendente. Próximo marco proposto: domínio persistido e
+- Revisão desta fatia aprovada pelo autor, com melhorias incorporadas abaixo.
+  Próximo marco proposto: domínio persistido e
   isolamento de sessão da Fase 2; sem início automático.
+
+## Encerramento da Fase 1
+
+- Reviewer executado na revisão independente; configuração declarada/roteada
+  `gpt-6.1-sol/high`, sem telemetria independente do modelo/esforço efetivos.
+- Limites temporais explícitos, Economia com três opções no cenário padrão e
+  checksum histórico fixo implementados. Mudança intencional para `synthetic-v2`.
+- Critérios técnicos da Fase 1 atendidos; Fase 2 não iniciada. Evidências em
+  [reports/phase-1-catalog-hardening.md](reports/phase-1-catalog-hardening.md).
 
 Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registrar comandos e artefatos nas evidências, não repetir logs completos aqui. Estimativas e critérios em [docs/03-roadmap-evaluation.md](docs/03-roadmap-evaluation.md).

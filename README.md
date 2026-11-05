@@ -107,7 +107,7 @@ O JSON UTF-8 com LF é validado antes da escrita. O arquivo de saída é substit
 se já existir. O artefato gerado fica privado; código, contratos tipados e testes
 são versionados. Não há acesso à rede, relógio atual, banco ou modelo.
 
-O catálogo `synthetic-v1` contém 30 restaurantes fictícios, duas refeições por
+O catálogo `synthetic-v2` contém 30 restaurantes fictícios, duas refeições por
 restaurante (60 ofertas), 90 cotações, duas áreas (`demo-central`, `demo-north`)
 e cinco personas fictícias. IDs são estáveis por posição, inclusive entre seeds;
 cotações são identificadas pelo par `(offer_id, area_id)`, sem duplicatas.
@@ -115,14 +115,17 @@ Cada oferta ímpar tem cotação nas duas áreas; as pares apenas no norte.
 
 O instante padrão é `2026-11-04T18:00:00Z`, independente da data de execução.
 Via Python, `generate_catalog(seed=42, reference_at=...)` aceita outro instante
-timezone-aware UTC. Seed e referência iguais produzem os mesmos dados no ambiente
+timezone-aware UTC. O intervalo suportado é de `0001-01-01T00:10:00Z` até
+`9999-12-31T23:29:59.999999Z`, inclusive: reserva dez minutos antes e trinta
+depois para as cotações. Instantes fora dele são rejeitados com `ValueError`
+antes da aritmética temporal. Seed e referência iguais produzem os mesmos dados no ambiente
 travado. A seed varia preços/taxas/ETAs gerais; os seis casos iniciais permanecem
 fixos para os testes de borda. Não interprete disponibilidade ou validade em
 relação ao relógio de hoje: use o instante de referência explícito do snapshot.
 
 | Persona fictícia | Área | Orçamento total | Prazo | Vegetariana obrigatória |
 | --- | --- | --- | --- | --- |
-| Economia | central | 2500 centavos | 45 min | não informado |
+| Economia | central | 3000 centavos | 45 min | não informado |
 | Vegetariana | norte | 4000 centavos | 35 min | sim |
 | Rapidez | central | 5000 centavos | 25 min | não |
 | Variedade | norte | 6000 centavos | 60 min | não informado |
@@ -143,6 +146,16 @@ disponíveis com cotações válidas em cada estado `yes`, `no` e `unknown`.
 Nenhum filtro ou recomendador é executado nesta fatia.
 
 Resultados e checksum em [reports/phase-1-catalog.md](reports/phase-1-catalog.md).
+
+Na revisão, Economia passou intencionalmente de 2500 para 3000 centavos:
+o cenário padrão oferece três opções de restaurantes distintos; restringir o
+orçamento a 2500 preserva o caso vazio. O blueprint não fixa esse orçamento.
+Preços, IDs e cotações foram preservados. Essa mudança de fixture e sua versão
+geram um novo checksum, registrado em
+[reports/phase-1-catalog-hardening.md](reports/phase-1-catalog-hardening.md).
+O teste histórico fixa seed, instante, versão e SHA-256 do JSON exportado.
+Se ele falhar, investigar como regressão; mudanças intencionais exigem revisão,
+nova versão do catálogo e atualização explícita do checksum e das evidências.
 
 ## Próxima entrega
 

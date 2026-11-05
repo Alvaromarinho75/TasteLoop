@@ -83,7 +83,7 @@ class DemoPersona(CatalogRecord):
 
 
 class Catalog(CatalogRecord):
-    catalog_version: Literal["synthetic-v1"] = "synthetic-v1"
+    catalog_version: Literal["synthetic-v2"] = "synthetic-v2"
     seed: StrictInt
     reference_at: UTCDateTime
     restaurants: Annotated[tuple[Restaurant, ...], Field(min_length=1)]
