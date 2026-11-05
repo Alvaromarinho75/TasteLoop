@@ -1,8 +1,30 @@
 # Tokens, orçamento e observabilidade
 
-Decisões de planejamento, não consumo medido. Preços conferidos em 4/11/2026: API Standard, contexto curto, USD, sem cache, impostos ou serviços adicionais. Confirmar preços antes das rodadas pagas.
+## Restrição vigente — R$ 0
 
-| Modelo | Entrada / 1 milhão | Saída / 1 milhão | Uso decidido |
+Desde 5/11/2026, o orçamento de gastos adicionais de desenvolvimento, testes,
+demo e operação é R$ 0. O produto obrigatório não pode depender de APIs pagas,
+créditos promocionais, trials ou serviços contratados. Não habilitar faturamento
+ou contratar serviços. Toda exceção exige autorização explícita do autor para
+ação, escopo e teto; possuir chave/saldo não constitui autorização.
+
+Chamadas pagas OpenAI ficam desabilitadas por padrão em todos os ambientes.
+O futuro modo conversacional deve incluir caminho offline gratuito, com entradas
+e limitações declaradas, sem apresentar regras/reprodução como geração real por
+LLM. Esse caminho ainda não está implementado na T5.
+
+`config/runtime-plan.toml` registra live desligado e tetos propostos zerados.
+É configuração de planejamento, ainda não carregada pela aplicação, e não um
+bloqueio de faturamento do provedor. Atualmente não há integração de chamadas
+LLM no serviço. Uma integração futura deverá impor opt-in explícito e orçamento
+autorizado no servidor; não basta detectar OPENAI_API_KEY.
+
+As tarifas e contas abaixo são histórico ilustrativo do blueprint, não consumo
+medido, preço revalidado nesta alteração ou autorização de gasto. Preços foram
+consultados na planta em 4/11/2026: API Standard, contexto curto, USD, sem cache,
+impostos ou serviços adicionais. Revalidar apenas se uma exceção for autorizada.
+
+| Modelo | Entrada / 1 milhão | Saída / 1 milhão | Uso histórico proposto, não obrigatório |
 | --- | --- | --- | --- |
 | gpt-6-luna | US$ 0,10 | US$ 0,50 | Agente do produto, low |
 | gpt-6.1-sol | US$ 2,00 | US$ 10,00 | Comparador, medium |
@@ -17,8 +39,8 @@ Fontes: [preços oficiais](https://developers.openai.com/api/docs/pricing), [Lun
 - Até 4 chamadas de ferramentas; máximo 10 ofertas resumidas em um resultado; entrada de usuário até 1.000 caracteres.
 - Deadline 20 s; sem retentativas extras. Limite ou timeout levam à alternativa por formulário.
 - Reserva do custo máximo antes de cada chamada; atualização pelo consumo real depois. Evitar concorrência que ultrapasse saldo reservado.
-- Orçamento inicial proposto para implementação e avaliações da API: US$ 5; limite diário proposto US$ 2. Estes valores ainda não autorizam ou demonstram gasto. Nenhuma chave foi criada nesta planta.
-- API live desligada por padrão na demo externa; CI offline não usa saldo.
+- Tetos vigentes: R$ 0 adicional e US$ 0 para projeto/dia de API. As propostas anteriores de US$ 5/US$ 2 foram substituídas e não autorizam gasto.
+- API live desligada por padrão no desenvolvimento, testes, demo e operação; CI offline não usa saldo.
 
 ## Estimativa aritmética
 
@@ -26,7 +48,11 @@ Hipótese de execução normal, somando todas as chamadas: 6.000 tokens de entra
 
 `custo = entrada_nao_cacheada * taxa_entrada / 1e6 + entrada_cacheada * taxa_cache / 1e6 + saida_total * taxa_saida / 1e6`
 
-Sem cache: Luna custa US$ 0,00135 por execução hipotética e Sol US$ 0,027. Uma rodada de 120 execuções de cada modelo custa aproximadamente US$ 3,402. Pelo teto reservado de 12.000/3.000, seriam US$ 6,804: o orçamento de US$ 5 deve interromper a rodada se o uso real for maior que a hipótese. Não aumentar o limite silenciosamente; reduzir repetições ou aprovar novo orçamento.
+Com as tarifas históricas e sem cache: Luna corresponderia a US$ 0,00135 por
+execução hipotética e Sol a US$ 0,027. A antiga rodada de 120 execuções de cada
+modelo corresponderia a US$ 3,402; pelo teto 12.000/3.000, US$ 6,804. Nenhuma
+dessas rodadas cabe no orçamento vigente de R$ 0; não executá-las nem usar
+créditos/trials para contornar a restrição. As contas não relatam consumo real.
 
 Saída total já inclui tokens de raciocínio faturáveis quando reportados pelo fornecedor. Não somá-los outra vez. Tokens de entrada cacheada são parte da entrada total, não uma quantidade adicional. Cache e descontos não entram na estimativa conservadora; escritas de cache ou ferramentas pagas precisam de cálculo separado se forem habilitadas.
 

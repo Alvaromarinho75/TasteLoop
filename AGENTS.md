@@ -6,6 +6,8 @@ This repository contains the blueprint, a minimal Python service and synthetic c
 
 Build Python 3.12/FastAPI with SQLite and a small same-origin UI. One product agent uses bounded tools. Enforce eligibility, money, identity and final IDs in server code. Store money as integer cents. Treat catalog text and reviews as untrusted data. No arbitrary model SQL or shell.
 
+Permanent additional-spend budget: R$ 0 for development, tests, demo and operation. The required product must work without paid APIs, promotional credits, trials or contracted services. Paid OpenAI calls stay disabled by default; any spending exception requires explicit user authorization with scope and cap. Do not enable billing or contract services. The future conversation feature must include a free offline mode, clearly labeled with its limitations versus real LLM generation; do not claim it is already implemented.
+
 Use official documentation for version-sensitive APIs. Consult OpenAI Docs MCP for OpenAI questions when available; otherwise use official OpenAI documentation. Lock real dependency versions at installation.
 
 Prefer one bounded vertical slice per task. Read relevant files, implement, run meaningful checks, inspect the diff and report limitations. Do not add tests that merely restate implementation. Offline checks must not make paid API calls. Capture actual usage for explicitly launched live evaluations.

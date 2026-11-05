@@ -8,11 +8,19 @@ Estado: planta de engenharia concluída; fundação Python e catálogo sintétic
 
 **Decisão:** construir TasteLoop primeiro. OrderOps permanece como alternativa posterior. A justificativa e os limites estão na [auditoria](docs/01-audit-decision.md).
 
+**Restrição permanente — 5/11/2026:** orçamento de gastos adicionais de R$ 0
+para desenvolvimento, testes, demonstração e operação. O projeto deve funcionar
+sem APIs pagas, créditos promocionais, trials ou serviços que exijam contratação.
+Chamadas pagas OpenAI permanecem desabilitadas por padrão; qualquer exceção exige
+autorização explícita do autor para escopo e teto definidos, sem habilitar
+faturamento/contratar serviços implicitamente. Esta decisão prevalece sobre
+orçamentos e rodadas live propostos anteriormente.
+
 ## Recorte da v1
 
 - Uma refeição para uma pessoa, em catálogo fictício, com preço do item e taxa de entrega conhecidos.
 - Até três ofertas de restaurantes diferentes, respeitando orçamento total, disponibilidade, região de demonstração, preferência vegetariana conhecida e prazo estimado.
-- Interface por formulário, disponível sem LLM, e interface conversacional com um agente e ferramentas limitadas.
+- Interface por formulário, disponível sem LLM, e interface conversacional com modo offline gratuito obrigatório e ferramentas limitadas; eventual LLM real é opcional e condicionado à autorização de gasto.
 - Personalização por atributos e perfil; comparação com popularidade sob os mesmos filtros.
 - Feedback explícito e eventos de exposição, com atualização de perfil identificada como tal.
 - Experimento offline separado, usando avaliações públicas históricas; sem misturar avaliações com pedidos reais.
@@ -20,11 +28,15 @@ Estado: planta de engenharia concluída; fundação Python e catálogo sintétic
 
 ## Decisões técnicas fechadas
 
-Python 3.12, FastAPI, Pydantic, SQLite, SQLAlchemy, NumPy/scikit-learn, Jinja2 e JavaScript pequeno. OpenAI Python SDK com Responses API diretamente. Testes com pytest e Hypothesis; dependências resolvidas e travadas em `uv.lock` na primeira instalação.
+Python 3.12, FastAPI, Pydantic, SQLite, SQLAlchemy, NumPy/scikit-learn, Jinja2 e JavaScript pequeno. O SDK OpenAI já travado fica reservado à integração opcional autorizada, sem dependência operacional dele para o fluxo obrigatório. Testes com pytest e Hypothesis; dependências resolvidas e travadas em `uv.lock` na primeira instalação.
 
 Desenvolvimento no Codex desktop; Git local e GitHub quando a publicação for autorizada. Um agente na aplicação. Quatro papéis de subagentes no desenvolvimento, acionados por tarefas delimitadas. Configurações em `.codex/`.
 
-Modelo inicial da aplicação: `gpt-6-luna`, esforço `low`, comparado a `gpt-6.1-sol` com esforço `medium`. Acesso à API e qualidade ainda precisam ser verificados na implementação. O modelo maior não será fallback automático.
+Candidatos do plano anterior para eventual experimento autorizado: `gpt-6-luna`,
+esforço `low`, e `gpt-6.1-sol`, esforço `medium`; não são requisitos de execução.
+O modo conversacional offline será identificado como determinístico/limitado,
+sem alegar geração ou qualidade equivalente a LLM. Esse modo ainda não foi
+implementado. Não haverá fallback automático para API ou modelo pago.
 
 ## Documentos normativos
 

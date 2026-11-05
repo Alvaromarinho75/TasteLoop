@@ -2,6 +2,13 @@
 
 **Recomendações de refeições com contexto, evidências e feedback.**
 
+**Orçamento adicional: R$ 0** para desenvolver, testar, demonstrar e operar.
+O fluxo obrigatório não depende de APIs pagas, créditos promocionais, trials ou
+contratação de serviços. OpenAI pago fica desabilitado por padrão; qualquer
+exceção exige autorização explícita. A futura interface conversacional terá
+modo offline gratuito, identificado com suas limitações frente a geração real
+por LLM; esse modo ainda não foi implementado. A T5 atual não faz chamadas LLM.
+
 Projeto de portfólio na Fase 2. A planta, a fundação Python, o catálogo sintético e sua persistência estão implementados. Recomendações e experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
@@ -69,15 +76,27 @@ uv run --locked --offline python scripts/validate_plan.py
 git diff --check
 ```
 
-Para iniciar somente o serviço local mínimo:
+Para iniciar a API local, primeiro prepare o banco/snapshot como abaixo e
+configure a origem e o segredo persistente da T5. Em desenvolvimento HTTP local:
 
 ```powershell
-uv run --locked --offline uvicorn tasteloop.main:app --host 127.0.0.1 --port 8000
+$env:TASTELOOP_ORIGIN = 'http://127.0.0.1:8000'
+$env:TASTELOOP_ALLOW_INSECURE_LOCALHOST = 'true'
+# Defina TASTELOOP_CATALOG_SNAPSHOT com o ID retornado pela importação.
+# Defina TASTELOOP_CSRF_SECRET com 32 bytes aleatórios persistentes, em 64 dígitos hex.
+uv run --locked --offline uvicorn tasteloop.main:app --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-`GET /health` retorna `{"status":"ok"}`. O catálogo é um módulo offline; o serviço
-ainda não o expõe e não possui banco de domínio, agente ou interface. O teste usa o cliente ASGI em memória e
-bloqueia conexões externas durante a inicialização e a requisição. Conexões de
+Gere o segredo uma vez com um gerador criptográfico (por exemplo secrets.token_hex(32))
+e mantenha-o em armazenamento de segredos fora do Git. Não o imprima em logs,
+não use o segredo fixo dos testes e não gere outro a cada inicialização.
+Configuração ausente/inválida, arquivo ausente ou schema incompatível bloqueiam
+startup: o servidor não cria/migra o banco nem inventa uma origem ou segredo.
+
+`GET /health` retorna `{"status":"ok"}`. O serviço agora usa o banco e expõe
+somente os endpoints de sessão descritos na T5; não possui recomendações, agente
+ou interface. Os testes usam cliente ASGI e bloqueiam conexões externas durante
+a inicialização e as requisições. Conexões de
 loopback são permitidas para o funcionamento interno do asyncio no Windows.
 Neste sandbox Windows, o teste ASGI precisou de permissão para executar fora
 do sandbox. Os testes exclusivos do catálogo rodam dentro dele:
@@ -237,8 +256,61 @@ Excluir uma sessão válida remove seu perfil por cascata e preserva o catálogo
 A expiração é absoluta em 24 horas, inclusive na fronteira exata, sem renovação
 por acesso/alteração. Sessão expirada não autoriza operação; expiração não apaga
 fisicamente os registros. Limpeza administrativa de expirados permanece futura.
-Não há HTTP, cookies, Origin/CSRF ou endpoints de sessão nesta T4; T5 não iniciada.
+T4 não inclui HTTP; a integração abaixo pertence à T5, aprovada após revisão e correção P3.
 Evidências em [reports/phase-2-infrastructure.md](reports/phase-2-infrastructure.md)
 e [reports/phase-2-catalog-persistence.md](reports/phase-2-catalog-persistence.md);
 T3 em [reports/phase-2-money-quotes.md](reports/phase-2-money-quotes.md) e
 T4 em [reports/phase-2-sessions-profiles.md](reports/phase-2-sessions-profiles.md).
+
+## T5 — API de sessões
+
+O servidor seleciona o snapshot por TASTELOOP_CATALOG_SNAPSHOT. A identidade é
+resolvida exclusivamente pelo cookie de sessão, nunca por corpo, query ou headers
+de identificadores/Authorization. GET/DELETE não aceitam parâmetros de query.
+
+| Rota | Contrato |
+| --- | --- |
+| POST /api/session | JSON contendo somente persona_id; sem cookie cria sessão própria (201) |
+| GET /api/session | Retorna perfil próprio, expires_at e csrf_token (200); não renova cookie/prazo |
+| DELETE /api/session | Revoga sessão/perfil próprios e remove cookie (204) |
+
+Mutações exigem exatamente um Origin idêntico à configuração, sem barra final,
+path, credenciais ou porta padrão explícita. Ausente/null/divergente/duplicado
+retorna 403 antes da autenticação/body. Sem fallback para Referer/forwarded headers.
+GET permite Origin ausente; um Origin informado também deve ser exatamente o permitido.
+Host e esquema do request devem corresponder à origem configurada.
+
+Cookie fornecido inválido/adulterado/revogado/expirado retorna 401, inclusive na
+criação; nunca é substituído automaticamente. Sem cookie, GET/DELETE retornam 401.
+Com cookie válido, POST/DELETE também exigem X-CSRF-Token; ausente/incorreto ou
+de outra sessão retorna 403. POST com sessão e CSRF válidos retorna 409 e mantém
+a sessão existente. Bootstrap exige application/json, sem exigir CSRF prévio.
+
+O usuário aprovou CSRF via HMAC-SHA256 com segredo persistente do servidor,
+vinculado ao ID interno da sessão e separado do token bearer. CSRF retorna no
+corpo do GET/POST bem-sucedidos e volta somente no header; não em cookie/URL.
+Reabertura com o mesmo segredo preserva CSRF. Rotação explícita do segredo
+invalida os CSRF anteriores; um GET recupera o novo, sem renovar a sessão.
+Nenhum token bearer/hash é retornado no JSON. O bearer vai somente em Set-Cookie.
+
+HTTPS usa cookie __Host-tasteloop_session, HttpOnly, SameSite=Strict, Secure,
+Path=/, sem Domain. HTTP sem Secure só funciona com flag explícita e origem
+localhost/127.0.0.1/[::1]; usa outro nome, tasteloop_session_dev. HTTPS continua
+exigindo Secure mesmo com a flag local habilitada. Testes HTTP usam HTTPS simulado
+no TestClient; não demonstram TLS real ou execução em navegador.
+
+Respostas /api/ usam no-store, no-cache, Vary Cookie/Origin, nosniff, no-referrer,
+DENY e CSP restritiva, inclusive em erros. Não há CORS liberado. Erros não
+refletem valores recebidos ou exceções internas. O código não registra credenciais;
+use --no-access-log para impedir que o servidor registre query strings deliberadamente
+maliciosas. Logs de proxy/infraestrutura externos também devem omitir headers,
+cookies, corpos e queries sensíveis; não foram configurados nesta tarefa.
+
+Criação limita body a 4096 bytes (413); formato/campos/persona inválidos retornam
+422 e content-type inadequado retorna 415. Limites locais: 60 requests/minuto por
+sessão válida e 10 tentativas de criação/minuto por IP observado, com até 4096
+chaves ativas e expiração em 60 s. Excesso retorna 429/Retry-After. São controles
+em memória de processo único, não defesa distribuída contra DoS; reiniciar os
+contadores não altera sessões no SQLite. Não há frontend ou atualização HTTP
+de preferências nesta fatia. Evidências em
+[reports/phase-2-session-http.md](reports/phase-2-session-http.md). T6 não iniciada.

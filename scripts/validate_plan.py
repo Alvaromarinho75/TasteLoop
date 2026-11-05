@@ -41,6 +41,9 @@ runtime = parsed['config/runtime-plan.toml']
 assert runtime['max_model_requests'] * runtime['max_input_tokens_per_request'] == runtime['max_total_input_tokens']
 assert runtime['max_model_requests'] * runtime['max_output_tokens_per_request'] == runtime['max_total_output_tokens']
 assert not runtime['live_enabled_by_default']
+assert runtime['additional_budget_brl'] == runtime['project_budget_usd'] == runtime['daily_budget_usd'] == 0
+assert runtime['paid_api_requires_explicit_authorization'] is True
+assert runtime['offline_conversation_required'] is True
 prices = runtime['standard_short_context_usd_per_million']
 cost = (6000 * prices['luna_input'] + 1500 * prices['luna_output']) / 1_000_000
 assert abs(cost - .00135) < 1e-10

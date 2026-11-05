@@ -1,10 +1,18 @@
 # Plano de execução
 
-Atualização: 5/11/2026. Fase atual: Fase 2, T4 (sessões e perfis).
+Atualização: 5/11/2026. Fase atual: Fase 2, T5 (API HTTP e proteção de sessão).
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
-T3 encerrada e publicada no commit 2e6827c. T4 aprovada com correção P3 e commit local autorizado;
-T5 e funcionalidades de recomendação não iniciadas.
+T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
+T5 aprovada pelo autor com correção P3 e commit local autorizado;
+T6 e funcionalidades de recomendação não iniciadas.
+
+Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
+desenvolvimento, testes, demo e operação. Sem dependência de API paga,
+créditos/trials ou contratação. Live desligado por padrão; exceção só com
+autorização explícita. Conversação offline gratuita obrigatória em fase futura,
+sem alegar equivalência a geração real por LLM. Propostas live/US$ 5/US$ 2
+anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu escopo.
 
 - [x] Auditar propostas, selecionar TasteLoop e registrar referências.
 - [x] Definir arquitetura, avaliações, modelos, papéis, orçamento e evidências.
@@ -149,3 +157,26 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   outro subagente. Autor autorizou commit local após verificações; sem push,
   merge, chamadas pagas ou T5. T4 aprovada com essa condição;
   testes e limites em [reports/phase-2-sessions-profiles.md](reports/phase-2-sessions-profiles.md).
+
+## Fase 2 — T5
+
+- GET/POST/DELETE de sessão integrados ao FastAPI com lifespan e fechamento
+  do engine. Snapshot/origem/segredo configurados no servidor; startup não cria
+  ou migra armazenamento, e identidade vem somente do cookie/token existente.
+- Política Origin/CSRF aprovada preservada: 403 para Origin ausente/incorreto
+  em mutações, 401 para cookie fornecido inválido, 409 para sessão já válida com
+  CSRF correto; sem renovação implícita. POST bootstrap exige JSON.
+- Decisão adicional apresentada e aprovada pelo autor: HMAC com segredo
+  persistente do servidor para CSRF. Schema v2 preservado, sem token CSRF novo
+  em banco. HTTPS Secure/HttpOnly/Strict; HTTP inseguro somente local explícito.
+- Headers contra cache/exposição, validação estrita, limites locais de body/taxa
+  e erros sanitizados. Testes HTTP de dois visitantes, expiração, revogação,
+  Origem/CSRF, cookies e persistência após reabertura.
+- Reviewer executado por pedido do autor: sem defeito funcional demonstrado;
+  P3 de limite de body corrigido com JSON válido de 4096/4097 bytes e tamanhos
+  verificados em bytes. Mutação para 4095 detectada; implementação preservada.
+- Sem dependências novas; implementação/correção sem delegação, revisão
+  independente delegada. Autor aprovou T5 condicionada ao P3 e autorizou commit
+  local após verificações. Sem push, chamadas pagas, ranking, agente, UI ou T6.
+  Evidências em
+  [reports/phase-2-session-http.md](reports/phase-2-session-http.md).

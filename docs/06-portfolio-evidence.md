@@ -29,7 +29,11 @@ Não criar resultados fictícios para preencher documentos. Cada tabela de resul
 4. 80–105 s: mostrar uma falha tratada, como ausência de opções ou API indisponível.
 5. 105–120 s: abrir relatório real de comparação e custo, com uma limitação.
 
-Gravar somente após as etapas funcionarem; “reprodução” e “pedido simulado” ficam visíveis. O vídeo pode incluir uma execução live controlada; a demo gratuita pode continuar em modo determinístico.
+Gravar somente após as etapas funcionarem; “reprodução” e “pedido simulado” ficam
+visíveis. Sob a restrição de R$ 0 de 5/11/2026, vídeo/demo devem funcionar sem API
+paga, créditos ou trials. Futuro modo conversacional offline é obrigatório e deve
+mostrar suas limitações, sem alegar geração real por LLM. Live só pode aparecer
+após autorização explícita específica; não é necessário para concluir a entrega.
 
 ## O que o autor deve conseguir explicar
 

@@ -1,5 +1,11 @@
 # Ordem, critérios de saída e esforço
 
+Restrição vigente desde 5/11/2026: orçamento adicional R$ 0 em desenvolvimento,
+testes, demo e operação. Nenhum marco exige API paga, crédito promocional,
+trial ou serviço contratado. A interface conversacional terá modo offline
+gratuito obrigatório, rotulado com suas limitações. Experimentos live abaixo
+ficam opcionais/suspensos até autorização explícita, sem impedir a entrega.
+
 Estimativa de planejamento: 48–64 horas de foco para v1, incluindo 12 horas de margem. Não é tempo medido nem promessa de prazo. A disponibilidade diária e a data de entrega ainda não foram informadas. Primeira fatia demonstrável pretendida: 24–32 horas de foco. O escopo cresce apenas depois de passar o marco anterior.
 
 | Ordem | Trabalho | Horas base | Critério de saída |
@@ -7,7 +13,7 @@ Estimativa de planejamento: 48–64 horas de foco para v1, incluindo 12 horas de
 | 1 | Contratos, ambiente, lock e dados sintéticos | 2–4 | Instalação limpa, fixtures determinísticas e validação dos dados |
 | 2 | Domínio, banco e isolamento de sessão | 4–6 | Orçamento em centavos, cotações e acesso entre sessões testados |
 | 3 | Popularidade e ranking personalizado por formulário | 4–6 | Mesmos candidatos/filtros e razões verificáveis; caminho sem LLM funcional |
-| 4 | Agente, ferramentas e limites | 6–8 | Live controlado; timeout e contingência; consumo por execução |
+| 4 | Conversação offline, ferramentas e limites | 6–8 | Modo offline gratuito funcional e rotulado; rejeições/contingência testadas; live apenas como exceção autorizada |
 | 5 | Exposição, feedback e atualização de perfil | 4–6 | Eventos válidos e idempotentes; efeito reproduzível nas preferências |
 | 6 | Benchmark e avaliações do agente | 6–8 | Comandos, splits, custos e resultados reproduzíveis |
 | 7 | Interface, teclado e fluxo de demonstração | 4–6 | Fluxo principal conferido em desktop e celular |
@@ -39,12 +45,17 @@ DHRD é referência para uma extensão com pedidos de delivery. Não está no ca
 
 Categorias: orçamento com frete, disponibilidade vencida, preferência vegetariana desconhecida, falta de histórico, resultado vazio, ambiguidade, mudança de preferência, acesso entre sessões, prompt injection, fornecedor indisponível e limite de tokens. Gabaritos estruturados e verificadores determinísticos; avaliação humana apenas para clareza/utilidade.
 
-Rodada comparativa: 2 modelos × 40 cenários × 3 repetições = 240 execuções live, respeitando o orçamento. Ajustes usam apenas desenvolvimento. Dentro dessas 240 execuções, a rodada final usa os 20 casos reservados após congelar o prompt e publica o protocolo completo; não escolher apenas respostas favoráveis.
+Proposta histórica, não autorizada sob R$ 0: 2 modelos × 40 cenários × 3 repetições
+= 240 execuções live. Não é critério obrigatório de entrega. Se houver autorização
+futura específica de gasto, o protocolo deverá ser reconfirmado antes da execução.
+Ajustes usam apenas desenvolvimento e a avaliação final exige prompt congelado e
+protocolo completo, sem escolher apenas respostas favoráveis. Casos executados no
+modo offline medirão suas regras/limitações; não comprovarão qualidade de LLM.
 
 ## Portões de qualidade
 
 - Zero violações críticas nos cenários definidos: orçamento, disponibilidade, IDs inexistentes ou isolamento entre sessões. É cobertura de teste, não garantia universal.
-- Meta inicial: pelo menos 90% de interpretação correta de restrições no conjunto final. Se falhar, documentar e ajustar escopo/prompt antes de apresentar como concluído.
+- Meta histórica de LLM: pelo menos 90% de interpretação correta no conjunto final, condicionada a experimento autorizado. Para o modo offline, definir e medir separadamente o conjunto de entradas suportadas e rejeições/esclarecimentos; não transportar a meta ou resultados para geração real não executada.
 - Recomendação: publicar A/B, NDCG@5, Recall@5, cobertura e diversidade, mesmo sem ganho. Não fixar uma melhoria percentual sem medição.
 - Operação: p50/p95 de latência, tokens, custo e taxa de contingência. Meta de latência live p95 de 15 s; deadline de 20 s é limite de execução.
 - Testes locais/CI sem API por padrão; rodadas pagas acionadas explicitamente.

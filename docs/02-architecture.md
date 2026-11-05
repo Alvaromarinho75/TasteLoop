@@ -2,6 +2,11 @@
 
 Estado: decisões de projeto; fundação Python e catálogo sintético implementados na Fase 1. Demais funcionalidades descritas abaixo permanecem planejadas.
 
+Restrição vigente de 5/11/2026: R$ 0 de gastos adicionais em todo o ciclo do
+projeto. Fluxo obrigatório local/offline, sem APIs pagas, créditos, trials ou
+contratação de serviços. Integrações live descritas abaixo ficam opcionais,
+desabilitadas por padrão e dependentes de autorização explícita de gasto.
+
 ## Produto e caminho principal
 
 Uma refeição para uma pessoa. Ofertas fictícias combinam prato, restaurante e cotação de entrega. Uma faixa de preço do restaurante não é suficiente para validar orçamento.
@@ -19,7 +24,12 @@ flowchart LR
   E --> P
 ```
 
-O formulário chama o mesmo serviço de recomendação diretamente. Ele é uma alternativa funcional quando a API de IA está desligada ou indisponível. A camada conversacional permite interpretar pedidos e pedir esclarecimentos; seu benefício é avaliado separadamente do ranking.
+O formulário chama o mesmo serviço de recomendação diretamente. O fluxo obrigatório
+funciona sem API de IA. A camada conversacional terá modo offline gratuito para
+entradas delimitadas/esclarecimentos, identificado como determinístico e limitado,
+sem simular geração real por LLM ou prometer interpretação aberta equivalente.
+Esse modo permanece planejado, não implementado na T5. Seu benefício será avaliado
+separadamente do ranking; eventual modo live não será necessário para concluir a demo.
 
 ## Stack fechada
 
@@ -65,7 +75,10 @@ Experimento offline UCI: perfil por atributos calculado com avaliações de trei
 
 ## Agente de produto
 
-Nome: `concierge`. Modelo inicial `gpt-6-luna`, esforço `low`. Comparador offline `gpt-6.1-sol`, esforço `medium`. Disponibilidade da API ainda não verificada. Um agente e duas ferramentas:
+Nome: `concierge`. Modo offline gratuito obrigatório; geração real por LLM somente
+em integração opcional autorizada. Os candidatos `gpt-6-luna/low` e
+`gpt-6.1-sol/medium` ficam como hipóteses históricas de comparação, sem chamada
+ou gasto autorizado. Um agente e duas ferramentas limitadas no desenho:
 
 1. `get_taste_profile()`: resumo autorizado de preferências e histórico. Nenhum argumento user_id.
 2. `recommend_offers(constraints)`: valida contexto, aplica filtros e ranking e retorna IDs, valores e motivos calculados. A sessão é injetada pelo servidor, nunca escolhida pelo modelo.
@@ -80,7 +93,7 @@ O LLM retorna status, pedido de esclarecimento e IDs de ofertas. O servidor pres
 | --- | --- |
 | POST /api/session | Cria sessão fictícia própria |
 | POST /api/recommendations | Formulário estruturado: filtros e ranking |
-| POST /api/conversations | Modo live controlado: agente e ferramentas |
+| POST /api/conversations | Modo offline gratuito; eventual live opcional explicitamente autorizado |
 | POST /api/feedback | Valida sessão, exposição e idempotência |
 | POST /api/simulated-orders | Registra escolha fictícia e evento correspondente |
 | DELETE /api/session | Apaga dados da própria sessão |
@@ -97,6 +110,13 @@ Atualização do perfil ocorre após evento válido. Treinar/reavaliar um modelo
 
 ## Execução e hospedagem decididas
 
-Desenvolvimento e avaliação live: local, com chave de API no servidor e teto de gasto. Demo externa futura: Docker Space em CPU no Hugging Face, inicialmente sem chave de API. O formulário e o feedback continuarão funcionais; execuções gravadas serão rotuladas como reprodução. A conversa live será habilitada apenas em ambiente controlado.
+Desenvolvimento, testes, demonstração e operação obrigatória: local, com os
+recursos já disponíveis e sem gasto adicional. Hospedagem externa, incluindo a
+opção de Docker Space antes proposta, não é requisito e só será considerada se
+não exigir contratação, crédito ou trial e houver autorização de publicação.
+Formulário e futuro modo conversacional offline não exigirão chave OpenAI.
+Reprodução gravada será rotulada como tal, sem representar chamada atual ou
+substituir evidência de um modo offline realmente funcional. Live exige
+autorização explícita e limitada, nunca ativação automática por chave no ambiente.
 
 Armazenamento de sessão da demo é efêmero e pode reiniciar com o container. Não depender dele para resultados científicos: relatórios e manifestos ficam versionados. Contas, acesso e publicação serão preparados na fase de entrega, sem provisionamento nesta planta.
