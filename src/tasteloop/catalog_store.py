@@ -64,8 +64,9 @@ class CatalogStore:
         self.database = database
 
     def import_catalog(self, catalog: Catalog) -> str:
-        # Revalidate even model_construct/model_copy inputs before database writes.
-        catalog = Catalog.model_validate_json(catalog.model_dump_json())
+        # Revalidate nested model_construct/model_copy values before JSON can
+        # turn a bool in an unvalidated integer field into 0/1.
+        catalog = Catalog.model_validate(catalog.model_dump(mode="python"))
         identity = snapshot_id(catalog)
         digest = checksum(catalog)
         with self.database.engine.begin() as connection:

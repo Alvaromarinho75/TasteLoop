@@ -1,5 +1,11 @@
 # Ordem, critérios de saída e esforço
 
+Estado em 5/11/2026: Fases 1 e 2 concluídas e aprovadas pelo autor. Critérios
+de domínio, banco, dinheiro/cotações e isolamento verificados na
+[auditoria T6](../reports/phase-2-integration-audit.md), incluindo correção P2,
+223 testes aprovados e revisão independente. Fase 3 não iniciada. As horas
+abaixo continuam estimativas de planejamento, não esforço medido.
+
 Restrição vigente desde 5/11/2026: orçamento adicional R$ 0 em desenvolvimento,
 testes, demo e operação. Nenhum marco exige API paga, crédito promocional,
 trial ou serviço contratado. A interface conversacional terá modo offline

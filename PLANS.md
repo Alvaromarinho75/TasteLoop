@@ -1,11 +1,12 @@
 # Plano de execução
 
-Atualização: 5/11/2026. Fase atual: Fase 2, T5 (API HTTP e proteção de sessão).
+Atualização: 5/11/2026. Fase 2 concluída e aprovada; Fase 3 não iniciada.
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
 T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
-T5 aprovada pelo autor com correção P3 e commit local autorizado;
-T6 e funcionalidades de recomendação não iniciadas.
+T5 encerrada/publicada em bce5ce2. T6 e encerramento técnico da Fase 2
+oficialmente aprovados pelo autor após correção P2 na importação programática.
+Funcionalidades de recomendação não iniciadas.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -19,7 +20,7 @@ anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu esc
 - [x] Validar ambiente operacional: Git, Python, uv, sandbox, MCP e researcher.
 - [ ] Verificar modelo/esforço efetivos e os papéis builder/evaluator do Codex.
 - [x] Fase 1: ambiente, contratos e fixtures.
-- [ ] Fase 2: domínio, banco e isolamento.
+- [x] Fase 2: domínio, banco e isolamento.
 - [ ] Fase 3: referências A/B por formulário.
 - [ ] Fase 4: agente, ferramentas e limites.
 - [ ] Fase 5: feedback e perfil.
@@ -180,3 +181,30 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   local após verificações. Sem push, chamadas pagas, ranking, agente, UI ou T6.
   Evidências em
   [reports/phase-2-session-http.md](reports/phase-2-session-http.md).
+
+## Fase 2 — T6
+
+- Auditoria do coordenador e revisão independente do reviewer executadas.
+  Novo teste integrado cobre migração, reabertura HTTP com mudança do snapshot
+  padrão, perfis privados versionados, relógios, 4000/4001 e CSRF entre visitantes.
+- Reviewer verificou também schema/importador históricos da T2, migração atual
+  e preservação dos dois snapshots e dados privados após reexecução.
+- Falha material P2 reproduzida por ambos: import_catalog revalida via JSON e
+  converte bool inserido por model_copy em int(1), inclusive dinheiro/ETA;
+  orçamento adulterado da persona propaga ao perfil. Não houve exploração HTTP
+  demonstrada. Autor autorizou correção mínima e regressões, sem encerrar a fase.
+- Correção: revalidação recursiva do dump Python antes de identidade/checksum/SQL,
+  preservando tipos e contratos estritos. Doze regressões cobrem True/False nos
+  cinco campos monetários/ETA, ausência de gravações parciais após reabertura e
+  impossibilidade de criar perfil do snapshot inválido. Os 12 casos detectaram
+  o código anterior e passaram após a correção. Sem alteração de schema/migração.
+- Após a correção: 32 testes de persistência, teste integrado T6 e suíte completa
+  de 223 casos passaram; Ruff, formatação, validação do plano e diff passaram.
+  Reviewer executado novamente: 20 sondagens de bool/model_copy/model_construct
+  rejeitadas e importação válida/idempotência preservadas; sem novos achados.
+  Recomendação técnica favorável; autor aprovou oficialmente T6 e o encerramento
+  técnico da Fase 2, autorizando commit local da correção, integração e documentação.
+- Resultados, critérios e limitações em
+  [reports/phase-2-integration-audit.md](reports/phase-2-integration-audit.md).
+  Encerramento formal registrado; evidências, decisões, limites e parecer do
+  reviewer preservados. Sem push, merge, instalações, chamadas pagas ou Fase 3.

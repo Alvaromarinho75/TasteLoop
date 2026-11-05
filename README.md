@@ -9,7 +9,12 @@ exceção exige autorização explícita. A futura interface conversacional ter�
 modo offline gratuito, identificado com suas limitações frente a geração real
 por LLM; esse modo ainda não foi implementado. A T5 atual não faz chamadas LLM.
 
-Projeto de portfólio na Fase 2. A planta, a fundação Python, o catálogo sintético e sua persistência estão implementados. Recomendações e experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
+Projeto de portfólio com Fase 2 concluída e aprovada: catálogo sintético persistido
+em SQLite, regras monetárias/cotações, sessões, perfis e API HTTP com isolamento,
+cookies, Origin e CSRF. Auditoria integrada, correção P2 e parecer independente
+registrados no [relatório T6](reports/phase-2-integration-audit.md).
+Fase 3 não iniciada; recomendações e experimentos ainda serão construídos.
+Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
 

@@ -1,6 +1,9 @@
 # Arquitetura e contratos da v1
 
-Estado: decisões de projeto; fundação Python e catálogo sintético implementados na Fase 1. Demais funcionalidades descritas abaixo permanecem planejadas.
+Estado em 5/11/2026: Fases 1 e 2 concluídas e aprovadas, incluindo auditoria T6
+e correção P2 da importação programática. Persistência, dinheiro,
+cotações, sessões/perfis e API de sessão estão disponíveis. Ranking, ferramentas
+do agente, feedback e interface descritos abaixo permanecem planejados.
 
 Restrição vigente de 5/11/2026: R$ 0 de gastos adicionais em todo o ciclo do
 projeto. Fluxo obrigatório local/offline, sem APIs pagas, créditos, trials ou
@@ -87,11 +90,15 @@ Até três respostas do modelo por interação, quatro chamadas de ferramentas e
 
 O LLM retorna status, pedido de esclarecimento e IDs de ofertas. O servidor preserva a ordem calculada, revalida catálogo e cotação e renderiza preços e motivos a partir dos dados. Texto livre do modelo não cria fatos de preço, disponibilidade ou segurança alimentar.
 
-## API a implementar
+## API implementada e planejada
+
+Implementados na Fase 2: GET/POST/DELETE /api/session e GET /health.
+As demais rotas da tabela são contratos planejados para fases posteriores.
 
 | Rota | Comportamento |
 | --- | --- |
 | POST /api/session | Cria sessão fictícia própria |
+| GET /api/session | Consulta perfil próprio, expiração e CSRF, sem renovar sessão |
 | POST /api/recommendations | Formulário estruturado: filtros e ranking |
 | POST /api/conversations | Modo offline gratuito; eventual live opcional explicitamente autorizado |
 | POST /api/feedback | Valida sessão, exposição e idempotência |
@@ -119,4 +126,8 @@ Reprodução gravada será rotulada como tal, sem representar chamada atual ou
 substituir evidência de um modo offline realmente funcional. Live exige
 autorização explícita e limitada, nunca ativação automática por chave no ambiente.
 
-Armazenamento de sessão da demo é efêmero e pode reiniciar com o container. Não depender dele para resultados científicos: relatórios e manifestos ficam versionados. Contas, acesso e publicação serão preparados na fase de entrega, sem provisionamento nesta planta.
+Na execução local implementada, sessões e perfis persistem no arquivo SQLite
+entre reinicializações, sem renovar a expiração absoluta. Uma futura execução
+em container sem volume persistente poderá perder esse arquivo; não depender
+dele para resultados científicos. Relatórios e manifestos ficam versionados.
+Publicação permanece reservada à fase de entrega, sem provisionamento nesta auditoria.

@@ -5,6 +5,7 @@ import sys
 from datetime import UTC, datetime
 
 import pytest
+from pydantic import ValidationError
 from sqlalchemy import event, inspect, select
 from sqlalchemy.exc import IntegrityError
 
@@ -18,9 +19,10 @@ from tasteloop.catalog_schema import (
     schema_version,
     snapshots,
 )
-from tasteloop.catalog_store import CatalogStore, SnapshotConflict, checksum
+from tasteloop.catalog_store import CatalogStore, SnapshotConflict, checksum, snapshot_id
 from tasteloop.database import Database, DatabaseConfig
 from tasteloop.fixtures import generate_catalog
+from tasteloop.sessions import SessionStore
 
 
 @pytest.fixture
@@ -269,6 +271,96 @@ def test_integer_overflow_rolls_back_and_database_constraints_apply(database):
     with pytest.raises(IntegrityError):
         with database.engine.begin() as connection:
             connection.execute(offers.update().values(price_cents=-1))
+
+
+def stored_rows(database):
+    with database.engine.connect() as connection:
+        return {
+            table.name: connection.execute(table.select().order_by(*table.primary_key.columns))
+            .mappings()
+            .all()
+            for table in metadata.sorted_tables
+        }
+
+
+@pytest.mark.parametrize("invalid", [True, False])
+@pytest.mark.parametrize(
+    "collection, field",
+    [
+        ("offers", "price_cents"),
+        ("quotes", "fee_cents"),
+        ("personas", "max_total_cents"),
+        ("quotes", "eta_minutes"),
+        ("personas", "max_eta_minutes"),
+    ],
+)
+def test_import_rejects_copied_boolean_integers_without_partial_writes(
+    database, collection, field, invalid
+):
+    store = CatalogStore(database)
+    original = generate_catalog()
+    original_id = store.import_catalog(original)
+    before = stored_rows(database)
+    candidate = generate_catalog(seed=43)
+    records = list(getattr(candidate, collection))
+    records[0] = records[0].model_copy(update={field: invalid})
+    candidate = candidate.model_copy(update={collection: tuple(records)})
+
+    with pytest.raises(ValidationError) as error:
+        store.import_catalog(candidate)
+    assert any(
+        item["loc"] == (collection, 0, field) and item["type"] == "int_type"
+        for item in error.value.errors()
+    )
+    assert stored_rows(database) == before
+    database.close()
+    reopened = Database(database.config)
+    try:
+        assert stored_rows(reopened) == before
+        assert (
+            CatalogStore(reopened).load(original_id).model_dump_json() == original.model_dump_json()
+        )
+    finally:
+        reopened.close()
+
+
+@pytest.mark.parametrize("invalid", [True, False])
+def test_invalid_persona_budget_cannot_propagate_to_private_profiles(database, invalid):
+    catalog = generate_catalog()
+    store = CatalogStore(database)
+    original_id = store.import_catalog(catalog)
+    sessions = SessionStore(database, clock=lambda: datetime(2026, 11, 5, tzinfo=UTC))
+    a = sessions.create(original_id, "persona-01")
+    b = sessions.create(original_id, "persona-02")
+    before_a = sessions.read_profile(a.token)
+    before_b = sessions.read_profile(b.token)
+    before = stored_rows(database)
+    candidate = generate_catalog(seed=43)
+    candidate = candidate.model_copy(
+        update={
+            "personas": (
+                candidate.personas[0].model_copy(update={"max_total_cents": invalid}),
+                *candidate.personas[1:],
+            )
+        }
+    )
+    candidate_id = snapshot_id(candidate)
+    with pytest.raises(ValidationError):
+        store.import_catalog(candidate)
+    # The rejected snapshot cannot become a source for a new private profile.
+    with pytest.raises(KeyError):
+        sessions.create(candidate_id, "persona-01")
+    assert stored_rows(database) == before
+    assert sessions.authenticate(a.token) == a.session
+    assert sessions.authenticate(b.token) == b.session
+    assert sessions.read_profile(a.token) == before_a
+    assert sessions.read_profile(b.token) == before_b
+    assert store.load(original_id).model_dump_json() == catalog.model_dump_json()
+    # The valid path from the other snapshot remains usable after rejection.
+    valid_id = store.import_catalog(generate_catalog(seed=43))
+    c = sessions.create(valid_id, "persona-01")
+    assert sessions.read_profile(c.token).max_total_cents == catalog.personas[0].max_total_cents
+    assert sessions.read_profile(c.token).version == 1
 
 
 def test_cli_initialization_and_import_are_explicit(tmp_path, monkeypatch):
