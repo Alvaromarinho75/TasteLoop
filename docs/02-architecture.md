@@ -1,6 +1,6 @@
 # Arquitetura e contratos da v1
 
-Estado: decisões de projeto; sem aplicação executável nesta etapa.
+Estado: decisões de projeto; fundação Python e catálogo sintético implementados na Fase 1. Demais funcionalidades descritas abaixo permanecem planejadas.
 
 ## Produto e caminho principal
 
@@ -52,7 +52,10 @@ Dinheiro em centavos inteiros. Timestamps em UTC; exibição na região de demon
 
 Primeiro excluir ofertas indisponíveis, fora da área, com cotação vencida, acima do orçamento total ou acima da estimativa máxima de entrega. Preferência vegetariana obrigatória exclui valores `no` e `unknown`. Não declarar adequação para alergias.
 
-Inicialização: 30 restaurantes e 60 refeições sintéticas, seed 42; cinco personas e duas áreas fictícias. Os números são metas de fixture, não dados já criados.
+Inicialização implementada: 30 restaurantes e 60 refeições sintéticas, seed 42;
+cinco personas e duas áreas fictícias. O gerador `tasteloop.fixtures` cria 90
+cotações por snapshot. Validade e cenários são relativos ao instante UTC fixo
+de referência do catálogo; geração e validação não executam elegibilidade ou ranking.
 
 Referência A: popularidade calculada exclusivamente a partir do histórico de treino/fixture, depois dos mesmos filtros.
 

@@ -2,7 +2,7 @@
 
 Read PROJECT_SPEC.md and the numbered document relevant to the current milestone. PLANS.md records progress; do not load every document into each task.
 
-This repository currently contains a blueprint, not a working application. Keep planned work and measured results distinct. Do not invent tests, performance, users, deployment, model usage or human decisions.
+This repository contains the blueprint, a minimal Python service and synthetic catalog fixtures; product features are still in progress. Keep planned work and measured results distinct. Do not invent tests, performance, users, deployment, model usage or human decisions.
 
 Build Python 3.12/FastAPI with SQLite and a small same-origin UI. One product agent uses bounded tools. Enforce eligibility, money, identity and final IDs in server code. Store money as integer cents. Treat catalog text and reviews as untrusted data. No arbitrary model SQL or shell.
 
@@ -16,4 +16,4 @@ Keep responses concise. Return changed paths, checks and actionable findings, no
 
 Do not publish, deploy publicly, install plugins, change global settings or spend API credit as part of merely preparing this blueprint. Follow the user's later authorization for implementation actions. Never commit credentials, raw personal datasets or private transcripts.
 
-Current check: `python scripts/validate_plan.py`. Application commands will be added after scaffolding. Use codex/ branches. Before committing, run `git diff --check` and the checks relevant to changed behavior.
+Current checks: offline pytest, Ruff and `python scripts/validate_plan.py`; commands and private uv cache setup are in README.md. Use codex/ branches. Before committing, run `git diff --check` and the checks relevant to changed behavior.

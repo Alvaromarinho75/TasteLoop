@@ -1,6 +1,6 @@
 # TasteLoop — especificação v0.2
 
-Estado: planta de engenharia concluída; aplicação ainda não implementada. Revisão de 4 de novembro de 2026.
+Estado: planta de engenharia concluída; fundação Python e catálogo sintético implementados na Fase 1, sem recomendações. Revisão de 4 de novembro de 2026.
 
 **Propósito:** demonstrar a construção de um produto de IA que transforma uma intenção em recomendações válidas, registra feedback e mede o que melhora, com custo e permissões controlados.
 

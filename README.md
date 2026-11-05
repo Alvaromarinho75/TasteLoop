@@ -2,7 +2,7 @@
 
 **Recomendações de refeições com contexto, evidências e feedback.**
 
-Projeto de portfólio no início da Fase 1. A planta e a fundação Python estão prontas; recomendações e experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
+Projeto de portfólio na Fase 1. A planta, a fundação Python e o catálogo sintético estão implementados; recomendações e experimentos ainda serão construídos. Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
 
@@ -62,7 +62,7 @@ Após instalar, as verificações são offline e não exigem chave OpenAI:
 
 ```powershell
 uv sync --locked --offline
-uv run --locked --offline pytest
+uv run --locked --offline pytest --basetemp artifacts/private/pytest-full
 uv run --locked --offline ruff check .
 uv run --locked --offline ruff format --check .
 uv run --locked --offline python scripts/validate_plan.py
@@ -75,18 +75,76 @@ Para iniciar somente o serviço local mínimo:
 uv run --locked --offline uvicorn tasteloop.main:app --host 127.0.0.1 --port 8000
 ```
 
-`GET /health` retorna `{"status":"ok"}`. O serviço ainda não possui catálogo,
-banco de domínio, agente ou interface. O teste usa o cliente ASGI em memória e
+`GET /health` retorna `{"status":"ok"}`. O catálogo é um módulo offline; o serviço
+ainda não o expõe e não possui banco de domínio, agente ou interface. O teste usa o cliente ASGI em memória e
 bloqueia conexões externas durante a inicialização e a requisição. Conexões de
 loopback são permitidas para o funcionamento interno do asyncio no Windows.
+Neste sandbox Windows, o teste ASGI precisou de permissão para executar fora
+do sandbox. Os testes exclusivos do catálogo rodam dentro dele:
+
+```powershell
+uv run --locked --offline pytest tests/test_catalog.py --basetemp artifacts/private/pytest-catalog
+```
+
+`--basetemp` usa diretórios descartáveis privados do projeto, que o pytest pode
+recriar; não aponte essa opção para uma pasta de dados a preservar.
 
 Fluxo conferido nas documentações oficiais de
 [lock e sync do uv](https://docs.astral.sh/uv/concepts/projects/sync/),
 [variáveis de ambiente do uv](https://docs.astral.sh/uv/reference/environment/) e
 [testes do FastAPI](https://fastapi.tiangolo.com/tutorial/testing/).
 
+## Reproduzir o catálogo sintético
+
+Com o ambiente e as variáveis uv acima:
+
+```powershell
+uv run --locked --offline python -m tasteloop.fixtures --seed 42 --output artifacts/private/catalog-seed-42.json
+Get-FileHash artifacts/private/catalog-seed-42.json -Algorithm SHA256
+```
+
+O JSON UTF-8 com LF é validado antes da escrita. O arquivo de saída é substituído
+se já existir. O artefato gerado fica privado; código, contratos tipados e testes
+são versionados. Não há acesso à rede, relógio atual, banco ou modelo.
+
+O catálogo `synthetic-v1` contém 30 restaurantes fictícios, duas refeições por
+restaurante (60 ofertas), 90 cotações, duas áreas (`demo-central`, `demo-north`)
+e cinco personas fictícias. IDs são estáveis por posição, inclusive entre seeds;
+cotações são identificadas pelo par `(offer_id, area_id)`, sem duplicatas.
+Cada oferta ímpar tem cotação nas duas áreas; as pares apenas no norte.
+
+O instante padrão é `2026-11-04T18:00:00Z`, independente da data de execução.
+Via Python, `generate_catalog(seed=42, reference_at=...)` aceita outro instante
+timezone-aware UTC. Seed e referência iguais produzem os mesmos dados no ambiente
+travado. A seed varia preços/taxas/ETAs gerais; os seis casos iniciais permanecem
+fixos para os testes de borda. Não interprete disponibilidade ou validade em
+relação ao relógio de hoje: use o instante de referência explícito do snapshot.
+
+| Persona fictícia | Área | Orçamento total | Prazo | Vegetariana obrigatória |
+| --- | --- | --- | --- | --- |
+| Economia | central | 2500 centavos | 45 min | não informado |
+| Vegetariana | norte | 4000 centavos | 35 min | sim |
+| Rapidez | central | 5000 centavos | 25 min | não |
+| Variedade | norte | 6000 centavos | 60 min | não informado |
+| Limite | central | 4000 centavos | 35 min | não |
+
+As personas são preferências iniciais, sem identidade, histórico ou sessão.
+Os modelos rejeitam referências inexistentes, IDs duplicados, campos extras,
+dinheiro negativo ou não inteiro (inclusive booleanos), disponibilidade não
+booleana, tempos não positivos, datas sem timezone ou fora de UTC e intervalos
+de validade invertidos. Cotações vencidas e ofertas indisponíveis são dados
+estruturalmente válidos, preservados para testar filtros futuros.
+
+Casos explícitos: `offer-001` soma 4000 centavos com frete e tem ETA de 35 min;
+`offer-002` soma 4001 com ETA de 36 min e não atende o centro; `offer-003` está
+indisponível; `offer-004` tem cotação vencida; `offer-005` tem vegetarianismo
+`unknown`; `offer-006` vence exatamente no instante de referência. Há ofertas
+disponíveis com cotações válidas em cada estado `yes`, `no` e `unknown`.
+Nenhum filtro ou recomendador é executado nesta fatia.
+
+Resultados e checksum em [reports/phase-1-catalog.md](reports/phase-1-catalog.md).
+
 ## Próxima entrega
 
-Catálogo sintético determinístico e contratos de dados, com validação de IDs,
-preços em centavos e cotações. Essa próxima fatia depende da revisão da fundação;
-a Fase 1 só estará concluída com fixtures determinísticas e validação dos dados.
+Após revisão do catálogo: domínio persistido e isolamento de sessão da Fase 2,
+com testes de dinheiro, cotações e acesso entre sessões. Não iniciado nesta tarefa.

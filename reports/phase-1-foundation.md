@@ -44,7 +44,8 @@ PATH, foi chamado pelo caminho em `AppData/Local/Microsoft/WinGet/Links/uv.exe`.
   com aprovação. Inicialização/lifespan e GET `/health` via TestClient, sem chave
   OpenAI e com conexões externas bloqueadas pelo teste.
 - `uv run --locked --offline ruff check .`: passou para código em `src/` e `tests/`.
-- `uv run --locked --offline ruff format --check .`: 3 arquivos formatados.
+- `uv run --locked --offline ruff format --check .`: três arquivos passaram na
+  verificação de formatação; esse comando não alterou os arquivos.
 - `uv run --locked --offline python scripts/validate_plan.py`: passou; links,
   configurações planejadas e contratos JSON conferidos.
 - Python da `.venv`: imports de todas as dependências de runtime passaram;

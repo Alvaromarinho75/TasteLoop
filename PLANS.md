@@ -1,11 +1,12 @@
 # Plano de execução
 
-Atualização: 4/11/2026. Fase atual: início da Fase 1; fundação Python implementada,
-sem funcionalidades de recomendação.
+Atualização: 4/11/2026. Fase atual: Fase 1; fundação Python e catálogo sintético
+implementados, sem funcionalidades de recomendação.
 
 - [x] Auditar propostas, selecionar TasteLoop e registrar referências.
 - [x] Definir arquitetura, avaliações, modelos, papéis, orçamento e evidências.
-- [x] Validar carregamento das configurações ao abrir nova sessão no projeto.
+- [x] Validar ambiente operacional: Git, Python, uv, sandbox, MCP e researcher.
+- [ ] Verificar modelo/esforço efetivos e os outros três subagentes do Codex.
 - [ ] Fase 1: ambiente, contratos e fixtures.
 - [ ] Fase 2: domínio, banco e isolamento.
 - [ ] Fase 3: referências A/B por formulário.
@@ -17,8 +18,10 @@ sem funcionalidades de recomendação.
 
 ## Fase 1 — tarefa 1
 
-- Validação inicial concluída conforme relato do autor: Git, Python 3.12.16,
-  uv 0.13.7, AGENTS.md, sandbox, Docs MCP e execução do researcher.
+- Ambiente operacional validado conforme relato do autor: Git, Python 3.12.16,
+  uv 0.13.7, AGENTS.md, sandbox, conexão Docs MCP e execução do researcher.
+  Configurações parcialmente verificadas: modelo/esforço efetivos e os outros
+  três subagentes ainda não foram verificados.
 - Git limpo confirmado antes da criação de `codex/phase-1-foundation`, a partir
   de `codex/blueprint`. A escrita no índice exigiu permissão adicional.
 - Fundação: pacote em `src/tasteloop`, serviço FastAPI mínimo com `/health`,
@@ -35,7 +38,24 @@ sem funcionalidades de recomendação.
 - Verificações concluídas: sync offline do lock, pytest (1 teste), Ruff,
   validação da planta e imports das dependências/SQLite em memória. Evidências
   e versões em [reports/phase-1-foundation.md](reports/phase-1-foundation.md).
-- Catálogo, contratos de domínio e fixtures ainda pendentes; Fase 1 permanece
-  aberta. Próxima fatia: catálogo sintético determinístico, após revisão.
+- Ao encerrar a tarefa 1, catálogo, contratos de domínio e fixtures permaneciam
+  pendentes; a próxima fatia proposta era o catálogo sintético determinístico.
+
+## Fase 1 — tarefa 2
+
+- Fundação `92584bf` aprovada pelo autor para esta fatia.
+- Modelos de Restaurant, MealOffer e DeliveryQuote, duas áreas e cinco personas
+  fictícias; geração local com seed 42, 30 restaurantes, 60 ofertas e 90 cotações.
+- Snapshot em UTC fixo; dinheiro estritamente inteiro em centavos, referências,
+  unicidade e intervalos temporais validados. Sem persistência ou regras de ranking.
+- Corrigidas as descrições da validação parcial de configurações e do comando
+  `ruff format --check` no relatório da fundação.
+- Falha observada: diretório temporário padrão do pytest indisponível no sandbox.
+  Temporários de teste direcionados para `artifacts/private/` nos comandos.
+- Verificações: 43 testes do catálogo passaram no sandbox; suíte completa com
+  44 testes passou fora dele, com aprovação para o teste ASGI. Ruff, validação da
+  planta e diff passaram. Evidências em [reports/phase-1-catalog.md](reports/phase-1-catalog.md).
+- Revisão desta fatia pendente. Próximo marco proposto: domínio persistido e
+  isolamento de sessão da Fase 2; sem início automático.
 
 Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registrar comandos e artefatos nas evidências, não repetir logs completos aqui. Estimativas e critérios em [docs/03-roadmap-evaluation.md](docs/03-roadmap-evaluation.md).
