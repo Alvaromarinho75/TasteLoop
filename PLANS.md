@@ -1,8 +1,9 @@
 # Plano de execução
 
-Atualização: 4/11/2026. Fase atual: Fase 1; fundação Python e catálogo sintético
-implementados, sem funcionalidades de recomendação. Fase 1 encerrada após revisão
-aprovada e incorporação das melhorias; Fase 2 não iniciada.
+Atualização: 4/11/2026. Fase atual: Fase 2, somente T1 (infraestrutura SQLite).
+Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
+T1 aprovada pelo autor com correção P3 concluída; commit local autorizado.
+T2 e funcionalidades de produto não iniciadas.
 
 - [x] Auditar propostas, selecionar TasteLoop e registrar referências.
 - [x] Definir arquitetura, avaliações, modelos, papéis, orçamento e evidências.
@@ -68,5 +69,27 @@ aprovada e incorporação das melhorias; Fase 2 não iniciada.
   checksum histórico fixo implementados. Mudança intencional para `synthetic-v2`.
 - Critérios técnicos da Fase 1 atendidos; Fase 2 não iniciada. Evidências em
   [reports/phase-1-catalog-hardening.md](reports/phase-1-catalog-hardening.md).
+
+## Fase 2 — T1
+
+- Mantidas as seis decisões propostas: catálogo/sessão/perfil nesta fase;
+  sessão anônima com expiração absoluta de 24 h; GET de sessão; schema inicial
+  sem Alembic; banco local fora do OneDrive; relógios separados para sessão e catálogo.
+- Implementada infraestrutura síncrona, configuração injetável, abertura sem
+  criação implícita, inicialização explícita do arquivo, FKs por conexão,
+  controle transacional Python 3.12 e sessões ORM independentes com fechamento.
+- Nenhum schema de domínio, importação de catálogo, rota de sessão ou CSRF
+  implementado. T2 aguarda aprovação; sem push ou chamadas pagas.
+- Branch local `codex/phase-2-sqlite-infrastructure`; criação exigiu permissão
+  adicional para escrita em `.git`. Implementação sem delegação, um escritor;
+  revisão independente delegada posteriormente conforme pedido do autor.
+- Evidências e limites em [reports/phase-2-infrastructure.md](reports/phase-2-infrastructure.md).
+- Revisão independente realmente executada pelo reviewer: nenhum achado crítico,
+  P1 ou P2; ressalva P3 na força do teste de encerramento de sessão. Corrigida
+  somente nos testes, com SQL real e detecção da regressão simulada em sucesso
+  e exceção. Implementação preservada. Após correção: 10 testes de infraestrutura
+  e 62 na suíte completa passaram; ASGI executado com permissão adicional.
+- Autor autorizou encerramento após correção e commit local da T1; sem avanço
+  para T2, push ou chamadas pagas.
 
 Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registrar comandos e artefatos nas evidências, não repetir logs completos aqui. Estimativas e critérios em [docs/03-roadmap-evaluation.md](docs/03-roadmap-evaluation.md).

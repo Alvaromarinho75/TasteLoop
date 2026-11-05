@@ -159,5 +159,24 @@ nova versão do catálogo e atualização explícita do checksum e das evidênci
 
 ## Próxima entrega
 
+A infraestrutura SQLite da Fase 2/T1 está disponível em `tasteloop.database`,
+sem integração ao serviço HTTP ou tabelas de domínio. Configure
+`TASTELOOP_DB_PATH` com um caminho absoluto. Sem override, o padrão é
+`LOCALAPPDATA/TasteLoop/tasteloop.sqlite3` no Windows,
+`~/Library/Application Support/TasteLoop/tasteloop.sqlite3` no macOS e
+`${XDG_DATA_HOME:-~/.local/share}/TasteLoop/tasteloop.sqlite3` no Linux.
+Nenhum nome de usuário é fixado. Overrides devem apontar para armazenamento local
+fora de pastas sincronizadas; o código não detecta provedores de sincronização.
+
+`DatabaseConfig.from_environment()` e `Database(config)` não criam arquivos.
+`db.initialize_storage()` cria explicitamente diretório e arquivo, preservando
+conteúdo existente. `with db.transaction() as session:` fornece uma sessão ORM
+independente, com commit em sucesso, rollback em falha e fechamento ao sair.
+O proprietário do engine chama `db.close()` ao encerrar. A abertura normal exige
+arquivo existente. Inicialização de schema e comando de carga ficam para T2.
+Os testes usam apenas arquivos temporários privados, sem criar o banco padrão.
+
 Após revisão do catálogo: domínio persistido e isolamento de sessão da Fase 2,
-com testes de dinheiro, cotações e acesso entre sessões. Não iniciado nesta tarefa.
+com testes de dinheiro, cotações e acesso entre sessões. Somente T1 implementada;
+as demais tarefas aguardam aprovação. Evidências em
+[reports/phase-2-infrastructure.md](reports/phase-2-infrastructure.md).
