@@ -18,7 +18,9 @@ Planejamento da Fase 3 aprovado; T1 documental aprovada e encerrada conforme o
 encerrada após correção P3, conforme [evidências](reports/phase-3-eligibility.md).
 T3 de referência A por popularidade artificial aprovada e encerrada após P3:
 [origem, reprodução e evidências](reports/phase-3-popularity.md).
-Personalização B, API de recomendações, formulário e experimentos ainda serão construídos.
+T4 de personalização B aprovada e encerrada após correção dos dois P3:
+[score heurístico, comparação controlada e evidências](reports/phase-3-personalization.md).
+API de recomendações, formulário e experimentos ainda serão construídos.
 Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”

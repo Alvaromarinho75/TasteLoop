@@ -1,14 +1,15 @@
 # Plano de execução
 
-Atualização: 5/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
+Atualização: 6/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
 oficialmente aprovada e encerrada. T2 de elegibilidade aprovada e encerrada após P3;
-T3 de popularidade sintética aprovada e encerrada após P3; sem B ou recomendações HTTP.
+T3 de popularidade sintética aprovada e encerrada após P3; T4 de B aprovada e
+encerrada após os dois P3, sem recomendações HTTP.
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
 T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
 T5 encerrada/publicada em bce5ce2. T6 e encerramento técnico da Fase 2
 oficialmente aprovados pelo autor após correção P2 na importação programática.
-Elegibilidade comum e referência A concluídas; B não iniciada.
+Elegibilidade comum e referências A/B concluídas; T5 não iniciada.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -185,6 +186,34 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
 - Preparação do commit reproduziu conversão CRLF da fixture via filtro Git;
   atributo eol=lf restrito a esse arquivo preserva reprodução byte a byte no
   checkout Windows, sem alterar código ou contagens.
+
+## Fase 3 — T4: personalização B
+
+- Núcleo novo em personalization.py recebe elegibilidade comum, popularidade
+  vinculada e vocabulário do snapshot completo. Cosseno binário, contexto com
+  total/ETA e pesos 0.70/0.20/0.10; novidade zero sem redistribuição.
+- Fallback explícito para A, vazio prioritário, artefatos incompatíveis negados.
+  Contexto/candidatos preservados, sem mudança de filtros ou corte interno.
+  Seletores existentes de restaurantes/exibição reutilizados sem alteração.
+- Casos controlados alteram preferência e ordem de B, mantendo candidatos e A.
+  20 testes novos e suíte completa de 344 passaram sem avisos. Ruff check/format
+  passaram (26 arquivos). Doze mutantes dirigidos detectados em memória.
+  validate_plan passou (28 Markdown, 7 TOML, 3 JSON); diff --check passou.
+  Diff e arquivos novos inspecionados, sem mudanças na elegibilidade/A ou dados.
+- [Decisões, comandos, demonstração e limites](reports/phase-3-personalization.md).
+  Implementação inicial sem subagentes, dependências novas ou gasto, para
+  aprovação; sem T5, HTTP, formulário, aprendizado, push ou chamada paga.
+- Reviewer e evaluator realmente executados sequencialmente, somente leitura:
+  favoráveis com dois P3 de cobertura, sem defeito funcional P0/P1/P2 demonstrado.
+  Autor aprovou tecnicamente, condicionando encerramento à correção dos dois P3.
+- Correção somente em testes: scores próximos sem arredondamento e contexto
+  determinando ordem com afinidade igual. IDs exatos, scores independentes e
+  candidatos preservados; os dois mutantes foram detectados em memória.
+  Produção preservada por hash. Ressalvas metodológicas registradas sem benchmark.
+- Pós-correção: 2 testes dirigidos, 22 de B e 346 na suíte completa passaram sem
+  avisos. Ruff check/format, validate_plan e diff --check passaram. Diff final
+  inspecionado. T4 encerrada com commit local autorizado, sem novo subagente,
+  push, merge, T5, instalações ou chamadas pagas. Orçamento permanente R$ 0.
 
 ## Fase 2 — T2
 

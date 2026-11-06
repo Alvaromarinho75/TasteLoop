@@ -3,8 +3,8 @@
 Estado em 5/11/2026: Fases 1 e 2 concluídas e aprovadas, incluindo auditoria T6
 e correção P2 da importação programática. Persistência, dinheiro,
 cotações, sessões/perfis e API de sessão estão disponíveis. Referência A por
-popularidade artificial aprovada e encerrada na T3 após P3; B, ferramentas do
-agente, feedback e interface descritos abaixo permanecem planejados.
+popularidade artificial aprovada e encerrada na T3 após P3; B aprovada e encerrada
+na T4 após dois P3 de testes. Agente, feedback e interface permanecem planejados.
 Planejamento da Fase 3 aprovado; T1 documental aprovada e encerrada conforme
 o [protocolo específico](08-phase-3-protocol.md), que detalha os contratos desta
 fase e prevalece sobre descrições gerais de novidade/tags/variedade abaixo.
@@ -14,6 +14,8 @@ aprovada e encerrada após P3, sem ranking/API de recomendações ou UI. Evidên
 T3 acrescenta fixture separada, vínculo verificável e ordenação por popularidade,
 com projeção por restaurante/corte em três separados do ranking completo;
 [relatório T3](../reports/phase-3-popularity.md). Sem novo HTTP ou UI.
+T4 usa categorias declaradas e contexto, novidade zero e fallback para A, sobre
+a mesma elegibilidade; [relatório T4](../reports/phase-3-personalization.md).
 
 Restrição vigente de 5/11/2026: R$ 0 de gastos adicionais em todo o ciclo do
 projeto. Fluxo obrigatório local/offline, sem APIs pagas, créditos, trials ou

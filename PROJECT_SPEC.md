@@ -10,6 +10,8 @@ T2 de elegibilidade comum aprovada e encerrada após P3, sem ranking ou nova API
 evidências em [reports/phase-3-eligibility.md](reports/phase-3-eligibility.md).
 T3 implementa a referência A com fixture artificial separada e ranking completo,
 aprovada e encerrada após P3, sem B/API/UI; [evidências](reports/phase-3-popularity.md).
+T4 acrescenta B por categorias/contexto, aprovada e encerrada após os dois P3, com fallback explícito e
+novidade zero; sem API/UI ou aprendizagem. [Evidências](reports/phase-3-personalization.md).
 
 **Propósito:** demonstrar a construção de um produto de IA que transforma uma intenção em recomendações válidas, registra feedback e mede o que melhora, com custo e permissões controlados.
 

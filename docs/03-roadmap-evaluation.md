@@ -5,7 +5,8 @@ de domínio, banco, dinheiro/cotações e isolamento verificados na
 [auditoria T6](../reports/phase-2-integration-audit.md), incluindo correção P2,
 223 testes aprovados e revisão independente. T1 documental da Fase 3 aprovada e
 encerrada; T2 de elegibilidade encerrada após P3. Planejamento e [protocolo v1](08-phase-3-protocol.md)
-aprovados; referência A da T3 aprovada e encerrada após P3, sem B ou formulário.
+aprovados; referência A da T3 aprovada e encerrada após P3. B da T4 aprovada e
+encerrada após dois P3, sem formulário; [evidências T4](../reports/phase-3-personalization.md).
 Evidências no [relatório T3](../reports/phase-3-popularity.md). As horas
 abaixo continuam estimativas de planejamento, não esforço medido.
 
