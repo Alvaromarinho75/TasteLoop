@@ -1,15 +1,17 @@
 # Plano de execução
 
-Atualização: 6/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
+Atualização: 11/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
 oficialmente aprovada e encerrada. T2 de elegibilidade aprovada e encerrada após P3;
 T3 de popularidade sintética aprovada e encerrada após P3; T4 de B aprovada e
-encerrada após os dois P3, sem recomendações HTTP.
+encerrada após os dois P3. T5 de recomendações HTTP aprovada tecnicamente e
+encerrada após os dois P3 da revisão independente.
 Fase 1 encerrada no commit a339a4c. Plano da Fase 2 aprovado em princípio;
 T1 encerrada pelo autor no commit fb2df21. T2 encerrada no commit 0418567.
 T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
 T5 encerrada/publicada em bce5ce2. T6 e encerramento técnico da Fase 2
 oficialmente aprovados pelo autor após correção P2 na importação programática.
-Elegibilidade comum e referências A/B concluídas; T5 não iniciada.
+Elegibilidade comum, referências A/B e API de recomendações concluídas.
+T6 segue por iniciar.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -214,6 +216,25 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   avisos. Ruff check/format, validate_plan e diff --check passaram. Diff final
   inspecionado. T4 encerrada com commit local autorizado, sem novo subagente,
   push, merge, T5, instalações ou chamadas pagas. Orçamento permanente R$ 0.
+
+## Fase 3 — T5: API protegida de recomendações
+
+- POST /api/recommendations com modelos estritos, política A/B/compare, contexto
+  por sessão e elegibilidade única compartilhada. Rankings completos preservados,
+  projeção em até três restaurantes distintos e fallback explícito de B para A.
+- Origin, autenticação, HMAC/CSRF, limites locais/streaming, no-store e erros
+  sanitizados estendidos sem mudar bootstrap/409 da sessão. Revalidação de
+  identidade e perfil/catálogo antes do retorno; sem nova persistência/migração.
+- Fixtures explícitas locais por snapshot via TASTELOOP_POPULARITY_DIR; padrão
+  do repositório atende só ao snapshot compatível com fixture42, sem geração
+  automática. Arquivo ausente/incompatível é erro controlado.
+- Revisão independente identificou dois P3. A API rejeita chaves JSON repetidas
+  com 422 sanitizado, inclusive em objetos aninhados. Os testes HTTP verificam
+  ordem de B e fatos das razões, detectando os dois mutantes separadamente.
+- [Resultados, decisões, configuração e limites](reports/phase-3-recommendation-http.md).
+  No encerramento passaram 84 testes dirigidos e 394 na suíte completa.
+  Ruff check/format, validate_plan e diff --check passaram. Encerramento em
+  commit local, com R$ 0 e sem push, merge ou início da T6.
 
 ## Fase 2 — T2
 

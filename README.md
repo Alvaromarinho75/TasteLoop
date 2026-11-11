@@ -20,7 +20,9 @@ T3 de referência A por popularidade artificial aprovada e encerrada após P3:
 [origem, reprodução e evidências](reports/phase-3-popularity.md).
 T4 de personalização B aprovada e encerrada após correção dos dois P3:
 [score heurístico, comparação controlada e evidências](reports/phase-3-personalization.md).
-API de recomendações, formulário e experimentos ainda serão construídos.
+T5 de API protegida de recomendações encerrada após revisão e correção dos P3.
+[contrato, configuração e evidências](reports/phase-3-recommendation-http.md).
+Formulário e experimentos ainda serão construídos.
 Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
@@ -105,9 +107,9 @@ não use o segredo fixo dos testes e não gere outro a cada inicialização.
 Configuração ausente/inválida, arquivo ausente ou schema incompatível bloqueiam
 startup: o servidor não cria/migra o banco nem inventa uma origem ou segredo.
 
-`GET /health` retorna `{"status":"ok"}`. O serviço agora usa o banco e expõe
-somente os endpoints de sessão descritos na T5; não possui recomendações, agente
-ou interface. Os testes usam cliente ASGI e bloqueiam conexões externas durante
+`GET /health` retorna `{"status":"ok"}`. O serviço usa o banco e expõe os endpoints
+de sessão da Fase 2 e POST /api/recommendations da Fase 3/T5.
+Agente e interface permanecem futuros. Os testes usam cliente ASGI e bloqueiam conexões externas durante
 a inicialização e as requisições. Conexões de
 loopback são permitidas para o funcionamento interno do asyncio no Windows.
 Neste sandbox Windows, o teste ASGI precisou de permissão para executar fora
@@ -188,7 +190,7 @@ O teste histórico fixa seed, instante, versão e SHA-256 do JSON exportado.
 Se ele falhar, investigar como regressão; mudanças intencionais exigem revisão,
 nova versão do catálogo e atualização explícita do checksum e das evidências.
 
-## Próxima entrega
+## Infraestrutura e marcos da Fase 2
 
 A infraestrutura SQLite da Fase 2/T1 está disponível em `tasteloop.database`,
 sem integração ao serviço HTTP. A T2 adiciona schema e persistência do catálogo. Configure
@@ -325,4 +327,23 @@ chaves ativas e expiração em 60 s. Excesso retorna 429/Retry-After. São contr
 em memória de processo único, não defesa distribuída contra DoS; reiniciar os
 contadores não altera sessões no SQLite. Não há frontend ou atualização HTTP
 de preferências nesta fatia. Evidências em
-[reports/phase-2-session-http.md](reports/phase-2-session-http.md). T6 não iniciada.
+[reports/phase-2-session-http.md](reports/phase-2-session-http.md). Auditoria T6 e
+encerramento da Fase 2 em [reports/phase-2-integration-audit.md](reports/phase-2-integration-audit.md).
+
+## Fase 3 — T5: recomendações HTTP
+
+Após criar a sessão, POST /api/recommendations aceita JSON como
+`{"policy":"compare"}`, com o cookie próprio, Origin configurado e X-CSRF-Token
+retornado pela API de sessão. Chaves JSON repetidas em qualquer objeto do corpo
+retornam 422 sanitizado. A/B/compare compartilham as mesmas regras de
+elegibilidade. A resposta limita a exibição a três restaurantes distintos;
+rankings completos permanecem internos. Não há formulário nesta tarefa.
+
+O checkout usa por padrão data/synthetic/popularity-seed-42.json apenas para o
+snapshot compatível. Para outros snapshots ou execução sem assets do repositório,
+defina TASTELOOP_POPULARITY_DIR como diretório absoluto local contendo
+`<snapshot_id>.json` para cada snapshot das sessões ainda usadas. Gere as fixtures
+explicitamente com a CLI da T3; ausência/incompatibilidade gera erro sanitizado,
+sem regeneração automática. Não são necessários API paga, chave ou rede externa.
+Contrato, provisionamento e limites em
+[reports/phase-3-recommendation-http.md](reports/phase-3-recommendation-http.md).

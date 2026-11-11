@@ -4,7 +4,8 @@ Estado em 5/11/2026: Fases 1 e 2 concluídas e aprovadas, incluindo auditoria T6
 e correção P2 da importação programática. Persistência, dinheiro,
 cotações, sessões/perfis e API de sessão estão disponíveis. Referência A por
 popularidade artificial aprovada e encerrada na T3 após P3; B aprovada e encerrada
-na T4 após dois P3 de testes. Agente, feedback e interface permanecem planejados.
+na T4 após dois P3 de testes. T5 de recomendações HTTP encerrada após dois P3.
+Agente, feedback e interface permanecem planejados.
 Planejamento da Fase 3 aprovado; T1 documental aprovada e encerrada conforme
 o [protocolo específico](08-phase-3-protocol.md), que detalha os contratos desta
 fase e prevalece sobre descrições gerais de novidade/tags/variedade abaixo.
@@ -16,6 +17,8 @@ com projeção por restaurante/corte em três separados do ranking completo;
 [relatório T3](../reports/phase-3-popularity.md). Sem novo HTTP ou UI.
 T4 usa categorias declaradas e contexto, novidade zero e fallback para A, sobre
 a mesma elegibilidade; [relatório T4](../reports/phase-3-personalization.md).
+T5 expõe as políticas pelo serviço autorizado, sem formulário ou interações
+persistidas; [contrato/evidências](../reports/phase-3-recommendation-http.md).
 
 Restrição vigente de 5/11/2026: R$ 0 de gastos adicionais em todo o ciclo do
 projeto. Fluxo obrigatório local/offline, sem APIs pagas, créditos, trials ou
@@ -105,6 +108,7 @@ O LLM retorna status, pedido de esclarecimento e IDs de ofertas. O servidor pres
 ## API implementada e planejada
 
 Implementados na Fase 2: GET/POST/DELETE /api/session e GET /health.
+POST /api/recommendations concluído na T5 da Fase 3.
 As demais rotas da tabela são contratos planejados para fases posteriores.
 
 | Rota | Comportamento |

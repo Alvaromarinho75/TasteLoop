@@ -1,11 +1,13 @@
 """Same-origin anonymous session API. Importing this module does not open storage."""
 
 import hmac
+import json
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import datetime
 from hashlib import sha256
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
@@ -15,6 +17,13 @@ from starlette.concurrency import run_in_threadpool
 from tasteloop.catalog_store import CatalogStore
 from tasteloop.database import Database, DatabaseConfig
 from tasteloop.http_security import HttpSettings, RateLimits
+from tasteloop.recommendations import (
+    InvalidRecommendation,
+    PopularityFiles,
+    RecommendationRequest,
+    RecommendationResponse,
+    RecommendationService,
+)
 from tasteloop.sessions import SessionStore, SessionUnavailable, utc_now
 
 
@@ -29,6 +38,15 @@ class SessionCreate(BaseModel):
 
 def _error(status: int, detail: str) -> JSONResponse:
     return JSONResponse({"detail": detail}, status_code=status)
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
 
 
 def _csrf(settings: HttpSettings, session_id: str) -> str:
@@ -54,6 +72,7 @@ def create_app(
     settings: HttpSettings | None = None,
     database_config: DatabaseConfig | None = None,
     clock: Callable[[], datetime] = utc_now,
+    popularity_directory: Path | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
@@ -65,6 +84,9 @@ def create_app(
             app.state.settings = configured
             app.state.personas = frozenset(persona.id for persona in catalog.personas)
             app.state.store = SessionStore(db, clock=clock)
+            app.state.recommendations = RecommendationService(
+                app.state.store, PopularityFiles(popularity_directory)
+            )
             app.state.limits = RateLimits()
             yield
         finally:
@@ -88,11 +110,15 @@ def create_app(
                 or request.url.scheme != configured.origin.split(":", 1)[0]
             ):
                 return _error(400, "Request origin mismatch")
-            if request.url.path != "/api/session" or request.method not in {
+            session_route = request.url.path == "/api/session" and request.method in {
                 "GET",
                 "POST",
                 "DELETE",
-            }:
+            }
+            recommendation_route = (
+                request.url.path == "/api/recommendations" and request.method == "POST"
+            )
+            if not (session_route or recommendation_route):
                 return await call_next(request)
             token = _cookie(request, configured.cookie_name)
             store = request.app.state.store
@@ -104,7 +130,7 @@ def create_app(
                     "session:" + digest, configured.requests_per_minute
                 ):
                     return _error(429, "Rate limit exceeded")
-            elif request.method != "POST":
+            elif not (session_route and request.method == "POST"):
                 raise SessionUnavailable("session unavailable")
             if mutable and session is not None:
                 supplied = request.headers.getlist("x-csrf-token")
@@ -116,7 +142,7 @@ def create_app(
                     or not hmac.compare_digest(supplied[0], expected)
                 ):
                     return _error(403, "CSRF rejected")
-            if request.method == "POST" and session is not None:
+            if session_route and request.method == "POST" and session is not None:
                 return _error(409, "Session already exists")
             if request.query_params:
                 return _error(422, "Query parameters are not accepted")
@@ -127,11 +153,12 @@ def create_app(
                     or types[0].split(";", 1)[0].strip().lower() != "application/json"
                 ):
                     return _error(415, "application/json required")
-                peer = request.client.host if request.client else "unknown"
-                if not request.app.state.limits.allow(
-                    "create:" + peer, configured.creations_per_minute
-                ):
-                    return _error(429, "Rate limit exceeded")
+                if session_route:
+                    peer = request.client.host if request.client else "unknown"
+                    if not request.app.state.limits.allow(
+                        "create:" + peer, configured.creations_per_minute
+                    ):
+                        return _error(429, "Rate limit exceeded")
             request.state.session_token = token
             return await call_next(request)
 
@@ -220,6 +247,37 @@ def create_app(
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
         return HealthResponse(status="ok")
+
+    @app.post(
+        "/api/recommendations",
+        response_model=RecommendationResponse,
+        openapi_extra={
+            "requestBody": {
+                "description": "JSON member names must be unique within every object.",
+                "required": True,
+                "content": {
+                    "application/json": {"schema": RecommendationRequest.model_json_schema()}
+                },
+            }
+        },
+    )
+    async def post_recommendations(request: Request):
+        data = bytearray()
+        async for chunk in request.stream():
+            if len(data) + len(chunk) > 4096:
+                return _error(413, "Request body too large")
+            data.extend(chunk)
+        try:
+            payload = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_json_object)
+            body = RecommendationRequest.model_validate(payload)
+        except (ValueError, RecursionError):
+            return _error(422, "Invalid recommendation request")
+        try:
+            return await run_in_threadpool(
+                request.app.state.recommendations.recommend, request.state.session_token, body
+            )
+        except InvalidRecommendation:
+            return _error(422, "Unknown catalog area")
 
     return app
 

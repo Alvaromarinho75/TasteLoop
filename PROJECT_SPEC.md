@@ -2,7 +2,8 @@
 
 Estado em 5/11/2026: Fases 1 e 2 concluídas e aprovadas pelo autor, incluindo
 auditoria T6 e correção P2. Persistência SQLite, dinheiro/cotações, sessões,
-perfis e API de sessão disponíveis; recomendações e conversação ainda planejadas. Evidências em
+perfis, API de sessão e recomendações HTTP disponíveis.
+A conversação permanece planejada. Evidências da Fase 2 em
 [reports/phase-2-integration-audit.md](reports/phase-2-integration-audit.md).
 Planejamento da Fase 3 aprovado; T1 documental oficialmente aprovada e encerrada,
 com contratos e critérios no [protocolo v1](docs/08-phase-3-protocol.md).
@@ -12,6 +13,8 @@ T3 implementa a referência A com fixture artificial separada e ranking completo
 aprovada e encerrada após P3, sem B/API/UI; [evidências](reports/phase-3-popularity.md).
 T4 acrescenta B por categorias/contexto, aprovada e encerrada após os dois P3, com fallback explícito e
 novidade zero; sem API/UI ou aprendizagem. [Evidências](reports/phase-3-personalization.md).
+T5 integra a API protegida de recomendações e foi encerrada após os dois P3,
+sem formulário ou persistência de interações. [Evidências](reports/phase-3-recommendation-http.md).
 
 **Propósito:** demonstrar a construção de um produto de IA que transforma uma intenção em recomendações válidas, registra feedback e mede o que melhora, com custo e permissões controlados.
 
