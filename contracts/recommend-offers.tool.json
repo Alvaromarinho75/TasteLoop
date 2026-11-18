@@ -1,18 +1,17 @@
 {
   "type": "function",
   "name": "recommend_offers",
-  "description": "Return eligible ranked fictional meal offers for the current authorized session. Server controls identity, eligibility, ranking and reason facts.",
+  "description": "Run the existing B recommendation service for the authorized session. Null inherits the profile. Area membership, strict types, eligibility, ranking and display facts are validated by the server.",
   "strict": true,
   "parameters": {
     "type": "object",
     "additionalProperties": false,
     "properties": {
-      "area_id": {"type": "string", "enum": ["demo-central", "demo-north"]},
-      "max_total_cents": {"type": ["integer", "null"]},
-      "max_eta_minutes": {"type": ["integer", "null"]},
-      "vegetarian_required": {"type": ["boolean", "null"]},
-      "prefer_variety": {"type": "boolean"}
+      "area_id": {"type": ["string", "null"], "pattern": "^[a-z][a-z0-9-]*$"},
+      "max_total_cents": {"type": ["integer", "null"], "minimum": 0, "maximum": 9223372036854775807},
+      "max_eta_minutes": {"type": ["integer", "null"], "minimum": 1, "maximum": 9223372036854775807},
+      "vegetarian_required": {"type": ["boolean", "null"]}
     },
-    "required": ["area_id", "max_total_cents", "max_eta_minutes", "vegetarian_required", "prefer_variety"]
+    "required": ["area_id", "max_total_cents", "max_eta_minutes", "vegetarian_required"]
   }
 }

@@ -1,10 +1,39 @@
 {
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TasteLoop conversation v1 outcome",
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "status": {"type": "string", "enum": ["ready", "clarify", "empty", "fallback"]},
-    "offer_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 3},
-    "clarification": {"type": ["string", "null"]}
+    "status": {"type": "string", "enum": ["ready", "clarify", "empty", "fallback", "unsupported"]},
+    "offer_ids": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+      "uniqueItems": true,
+      "maxItems": 3
+    },
+    "clarification": {
+      "enum": [null, "budget", "eta", "area", "vegetarian", "budget_or_eta"]
+    },
+    "unsupported_reason": {
+      "enum": [null, "unsupported_constraint", "out_of_scope", "unrecognized_request"]
+    }
   },
-  "required": ["status", "offer_ids", "clarification"]
+  "required": ["status", "offer_ids", "clarification", "unsupported_reason"],
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"enum": ["ready", "fallback"]}}},
+      "then": {"properties": {"offer_ids": {"minItems": 1}}},
+      "else": {"properties": {"offer_ids": {"maxItems": 0}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "clarify"}}},
+      "then": {"properties": {"clarification": {"type": "string"}}},
+      "else": {"properties": {"clarification": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"status": {"const": "unsupported"}}},
+      "then": {"properties": {"unsupported_reason": {"type": "string"}}},
+      "else": {"properties": {"unsupported_reason": {"type": "null"}}}
+    }
+  ]
 }

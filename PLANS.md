@@ -13,7 +13,7 @@ oficialmente aprovados pelo autor após correção P2 na importação programát
 Elegibilidade comum, referências A/B e API de recomendações concluídas.
 T5 publicada em `63b0c653`. T6 definitivamente aprovada e encerrada localmente
 após correção do Firefox e dos dois P3. T7 e conclusão técnica da Fase 3
-oficialmente aprovadas em 18/11/2026. A Fase 4 permanece não iniciada.
+oficialmente aprovadas em 18/11/2026. A T1 documental da Fase 4 está aprovada.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -34,6 +34,23 @@ anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu esc
 - [ ] Fase 6: avaliações e resultados.
 - [ ] Fase 7: interface e demonstração.
 - [ ] Fase 8: documentação, vídeo e entrega.
+
+## Fase 4 — T1: protocolo da condição C
+
+- Base `1df870ccb8368e62758893fcb07023b715f8bd00`. O autor aprovou o
+  caminho determinístico offline com o serviço B e autorizou apenas a T1.
+- [Protocolo v1](docs/09-phase-4-protocol.md) aprovado oficialmente em 18/11/2026.
+  Fixa gramática, precedência, estado efêmero, contratos, controles HTTP,
+  oráculos e critérios de paridade. Os contratos da conversa registram o
+  perfil explícito disponível e excluem histórico e `prefer_variety`.
+- Revisão independente em leitura favorável após esclarecer a ordenação
+  entre revogação de sessão e publicação de turno, os casos de recuperação
+  e a precisão de valores no navegador. Evidências desta T1 são documentais.
+- Encerramento documental aprovado. Branch e commit locais pendentes:
+  o ambiente bloqueou a criação de `.git/index.lock` na troca de branch.
+  As alterações foram preservadas no diretório de trabalho, sem staging.
+- T2 aguarda autorização. R$ 0 adicionais. Qualquer prova de LLM local
+  depende de nova aprovação.
 
 ## Fase 1 — tarefa 1
 

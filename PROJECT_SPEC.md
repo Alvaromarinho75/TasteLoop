@@ -17,7 +17,10 @@ T5 integra a API protegida de recomendações e foi encerrada após os dois P3,
 sem formulário ou persistência de interações. [Evidências](reports/phase-3-recommendation-http.md).
 A T6 do formulário local A/B está aprovada e concluída. [Evidências](reports/phase-3-minimal-form.md).
 A T7 e a conclusão técnica da Fase 3 estão oficialmente aprovadas.
-[Auditoria integrada](reports/phase-3-integration-audit.md). A Fase 4 permanece não iniciada.
+[Auditoria integrada](reports/phase-3-integration-audit.md). O autor aprovou
+oficialmente a T1 documental da Fase 4 e o
+[protocolo da condição C](docs/09-phase-4-protocol.md) em 18/11/2026.
+A implementação da conversa permanece pendente.
 
 **Propósito:** demonstrar a construção de um produto de IA que transforma uma intenção em recomendações válidas, registra feedback e mede o que melhora, com custo e permissões controlados.
 
@@ -37,7 +40,7 @@ orçamentos e rodadas live propostos anteriormente.
 
 - Uma refeição para uma pessoa, em catálogo fictício, com preço do item e taxa de entrega conhecidos.
 - Até três ofertas de restaurantes diferentes, respeitando orçamento total, disponibilidade, região de demonstração, preferência vegetariana conhecida e prazo estimado.
-- Interface por formulário, disponível sem LLM, e interface conversacional com modo offline gratuito obrigatório e ferramentas limitadas; eventual LLM real é opcional e condicionado à autorização de gasto.
+- Interface por formulário e conversa offline gratuita por regras, com ferramentas limitadas. Uma prova opcional com LLM local requer nova aprovação e respeita o orçamento adicional de R$ 0.
 - Personalização por atributos e perfil; comparação com popularidade sob os mesmos filtros.
 - Feedback explícito e eventos de exposição, com atualização de perfil identificada como tal.
 - Experimento offline separado, usando avaliações públicas históricas; sem misturar avaliações com pedidos reais.

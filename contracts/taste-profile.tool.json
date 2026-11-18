@@ -1,7 +1,7 @@
 {
   "type": "function",
   "name": "get_taste_profile",
-  "description": "Return only the current session's authorized summary of explicit preferences and fictional order history. No addresses, payment data or other users.",
+  "description": "Read the authorized session's explicit area, total budget, maximum delivery ETA, vegetarian requirement and preferred categories. The server binds the authorized session. Order history is unavailable in Phase 4.",
   "strict": true,
   "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": false}
 }
