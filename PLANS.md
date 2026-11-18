@@ -12,7 +12,8 @@ T5 encerrada/publicada em bce5ce2. T6 e encerramento técnico da Fase 2
 oficialmente aprovados pelo autor após correção P2 na importação programática.
 Elegibilidade comum, referências A/B e API de recomendações concluídas.
 T5 publicada em `63b0c653`. T6 definitivamente aprovada e encerrada localmente
-após correção do Firefox e dos dois P3. A T7 segue por iniciar.
+após correção do Firefox e dos dois P3. T7 e conclusão técnica da Fase 3
+oficialmente aprovadas em 18/11/2026. A Fase 4 permanece não iniciada.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -27,7 +28,7 @@ anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu esc
 - [ ] Verificar modelo/esforço efetivos e os papéis builder/evaluator do Codex.
 - [x] Fase 1: ambiente, contratos e fixtures.
 - [x] Fase 2: domínio, banco e isolamento.
-- [ ] Fase 3: referências A/B por formulário.
+- [x] Fase 3: referências A/B por formulário, auditadas e aprovadas.
 - [ ] Fase 4: agente, ferramentas e limites.
 - [ ] Fase 5: feedback e perfil.
 - [ ] Fase 6: avaliações e resultados.
@@ -252,6 +253,21 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   favorável. Na correção passaram 9 testes dirigidos com Firefox e 402 na suíte
   habitual, com 1 teste opt-in pulado. Encerramento com commit local autorizado.
   A T7 segue por iniciar. Orçamento adicional de R$ 0.
+
+## Fase 3 — T7: auditoria final integrada
+
+- Baseline auditado publicado `164a6c267f020bb267e5d1476d68d556a64f6d55`,
+  branch `codex/phase-3-contracts-protocol`, árvore limpa.
+- Reviewer e evaluator executados independentemente, somente leitura.
+  Pareceres APROVAR, sem novos achados P0–P3 ou correções bloqueantes.
+- Auditoria reexecutou 402 testes da suíte habitual, 1 opt-in pulado,
+  92 dirigidos e 1 teste Firefox real aprovado. Subagentes aprovaram suas
+  rodadas de 58 e 123 testes. Totais sobrepostos, não somáveis.
+- Cenários adicionais de navegador falharam na inicialização em duas tentativas.
+  O relatório distingue esse timeout, a cobertura HTTP aprovada e as evidências
+  históricas da T6. [Rastreabilidade, pareceres e limites](reports/phase-3-integration-audit.md).
+- Autor aprovou oficialmente T7 e conclusão técnica da Fase 3. Encerramento
+  documental com commit local autorizado, sem iniciar a Fase 4. R$ 0.
 
 ## Fase 2 — T2
 

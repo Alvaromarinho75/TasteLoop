@@ -8,7 +8,8 @@ encerrada após P3; [evidências T3](../reports/phase-3-popularity.md). T4 de B
 aprovada e encerrada após dois P3, com [evidências](../reports/phase-3-personalization.md).
 T5 de recomendações HTTP aprovada tecnicamente e encerrada após dois P3.
 [Evidências e configuração](../reports/phase-3-recommendation-http.md).
-O formulário mínimo da T6 está aprovado e concluído. A T7 segue por iniciar.
+O formulário mínimo da T6 está aprovado e concluído. T7 e conclusão técnica
+da Fase 3 aprovadas em 18/11/2026. [Auditoria final](../reports/phase-3-integration-audit.md).
 
 Base: `0ab862399a9e601c30fbf6c03392f273a89c6dbc`, encerramento aprovado da Fase 2.
 Antes de editar arquivos, o coordenador confirmou pelo conector GitHub que

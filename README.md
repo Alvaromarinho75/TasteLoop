@@ -23,6 +23,9 @@ T4 de personalização B aprovada e encerrada após correção dos dois P3:
 T5 de API protegida de recomendações encerrada após revisão e correção dos P3.
 [contrato, configuração e evidências](reports/phase-3-recommendation-http.md).
 Formulário local A/B aprovado e concluído na T6. Os experimentos continuam planejados.
+T7 e conclusão técnica da Fase 3 oficialmente aprovadas.
+[Auditoria integrada, rastreabilidade e limites](reports/phase-3-integration-audit.md).
+A Fase 4 permanece não iniciada.
 Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
