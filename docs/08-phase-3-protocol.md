@@ -8,7 +8,7 @@ encerrada após P3; [evidências T3](../reports/phase-3-popularity.md). T4 de B
 aprovada e encerrada após dois P3, com [evidências](../reports/phase-3-personalization.md).
 T5 de recomendações HTTP aprovada tecnicamente e encerrada após dois P3.
 [Evidências e configuração](../reports/phase-3-recommendation-http.md).
-Interface e avaliação permanecem futuras.
+O formulário mínimo da T6 está aprovado e concluído. A T7 segue por iniciar.
 
 Base: `0ab862399a9e601c30fbf6c03392f273a89c6dbc`, encerramento aprovado da Fase 2.
 Antes de editar arquivos, o coordenador confirmou pelo conector GitHub que
@@ -215,4 +215,5 @@ os resultados executados são registrados separadamente no relatório T2.
 T3 acrescenta exclusivamente popularidade sintética e referência A, com
 resultados e limites no relatório T3. T4 implementa somente B determinística e
 seus testes; resultados/limites no relatório T4. T5 integra HTTP e encerra a
-revisão dos dois P3. Resultados e limites no relatório T5. T6 não iniciada.
+revisão dos dois P3. Resultados e limites no relatório T5. A T6 usa a API
+existente no formulário local e reúne evidências no [relatório T6](../reports/phase-3-minimal-form.md).

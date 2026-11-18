@@ -1,0 +1,291 @@
+"""Opt-in real-browser demo test using the installed Firefox's Marionette protocol."""
+
+import asyncio
+import json
+import os
+import secrets
+import socket
+import subprocess
+import time
+from datetime import UTC, datetime, timedelta
+from threading import Event, Thread
+
+import pytest
+import uvicorn
+from fastapi.responses import JSONResponse
+
+from tasteloop.catalog_schema import initialize_schema
+from tasteloop.catalog_store import CatalogStore
+from tasteloop.database import Database, DatabaseConfig
+from tasteloop.fixtures import generate_catalog
+from tasteloop.http_security import HttpSettings
+from tasteloop.main import create_app
+
+FIREFOX = os.environ.get("TASTELOOP_TEST_FIREFOX")
+
+
+def wait_for(check, describe=None):
+    deadline = time.monotonic() + 20
+    while time.monotonic() < deadline:
+        if result := check():
+            return result
+        time.sleep(0.05)
+    pytest.fail(f"Timed out waiting for {describe() if describe else check}")
+
+
+class Marionette:
+    def __init__(self, connection):
+        self.connection = connection
+        self.reader = connection.makefile("rb")
+        self.serial = 0
+        assert self.read()["applicationType"] == "gecko"
+
+    def read(self):
+        length = bytearray()
+        while (character := self.reader.read(1)) != b":":
+            if not character:
+                raise EOFError("Firefox closed the connection")
+            length.extend(character)
+        return json.loads(self.reader.read(int(length)))
+
+    def command(self, name, **params):
+        self.serial += 1
+        payload = json.dumps([0, self.serial, name, params]).encode()
+        self.connection.sendall(str(len(payload)).encode() + b":" + payload)
+        event, serial, error, result = self.read()
+        assert (event, serial) == (1, self.serial)
+        assert error is None, error
+        return result
+
+    def js(self, script):
+        return self.command("WebDriver:ExecuteScript", script=script, args=[])["value"]
+
+    def switch(self, handle):
+        self.command("WebDriver:SwitchToWindow", handle=handle)
+
+    def navigate(self, url):
+        self.command("WebDriver:Navigate", url=url)
+
+    def marker(self, selector):
+        wait_for(
+            lambda: self.js(f"return !!document.querySelector({json.dumps(selector)})"),
+            lambda: (
+                f"{selector}. Page: "
+                + self.js("return `${location.href} ${document.body?.innerText}`")
+            ),
+        )
+
+    def submit(self, selector):
+        self.js(
+            f"const button = document.querySelector({json.dumps(selector)});"
+            "button.focus(); button.click();"
+        )
+
+
+@pytest.fixture
+def local_browser_app(tmp_path):
+    db = Database(DatabaseConfig(tmp_path / "demo.sqlite3"))
+    db.initialize_storage()
+    initialize_schema(db)
+    snapshot = CatalogStore(db).import_catalog(generate_catalog())
+    db.close()
+    clock = [datetime.now(UTC)]
+    tracked = []
+    navigation_started, resume_navigation = Event(), Event()
+    recovery_started, resume_recovery = Event(), Event()
+    fail_comparison = Event()
+    with socket.socket() as bound:
+        bound.bind(("127.0.0.1", 0))
+        origin = f"http://127.0.0.1:{bound.getsockname()[1]}"
+        app = create_app(
+            settings=HttpSettings(origin, snapshot, secrets.token_bytes(32), True),
+            database_config=db.config,
+            clock=lambda: clock[0],
+        )
+
+        async def observe(scope, receive, send):
+            if scope["type"] != "http":
+                await app(scope, receive, send)
+                return
+            path = scope["path"]
+            delayed_navigation = path == "/" and scope["query_string"] == b"late=1"
+            if path == "/api/session/recover" and not resume_recovery.is_set():
+                recovery_started.set()
+                await asyncio.to_thread(resume_recovery.wait, 20)
+
+            async def capture(message):
+                if message["type"] == "http.response.start":
+                    if delayed_navigation:
+                        navigation_started.set()
+                        await asyncio.to_thread(resume_navigation.wait, 20)
+                    if scope["method"] == "POST":
+                        tracked.append((path, message["status"]))
+                await send(message)
+
+            if path == "/api/recommendations" and fail_comparison.is_set():
+                await JSONResponse({}, status_code=500)(scope, receive, capture)
+            else:
+                await app(scope, receive, capture)
+
+        server = uvicorn.Server(uvicorn.Config(observe, access_log=False, log_level="error"))
+        thread = Thread(target=server.run, kwargs={"sockets": [bound]}, daemon=True)
+        thread.start()
+        wait_for(lambda: server.started)
+        try:
+            yield (
+                origin,
+                clock,
+                tracked,
+                {
+                    "navigation_started": navigation_started,
+                    "resume_navigation": resume_navigation,
+                    "recovery_started": recovery_started,
+                    "resume_recovery": resume_recovery,
+                    "fail_comparison": fail_comparison,
+                },
+            )
+        finally:
+            resume_navigation.set()
+            resume_recovery.set()
+            server.should_exit = True
+            thread.join(10)
+
+
+@pytest.fixture
+def firefox(tmp_path):
+    with socket.socket() as available:
+        available.bind(("127.0.0.1", 0))
+        port = available.getsockname()[1]
+    profile = tmp_path / "firefox"
+    profile.mkdir()
+    preferences = {
+        "marionette.port": port,
+        "network.proxy.type": 1,
+        "network.proxy.http": "127.0.0.1",
+        "network.proxy.http_port": 1,
+        "network.proxy.ssl": "127.0.0.1",
+        "network.proxy.ssl_port": 1,
+        "network.proxy.no_proxies_on": "localhost,127.0.0.1",
+        "network.dns.disablePrefetch": True,
+        "network.trr.mode": 5,
+        "browser.startup.page": 0,
+    }
+    (profile / "user.js").write_text(
+        "\n".join(
+            f"user_pref({json.dumps(key)}, {json.dumps(value)});"
+            for key, value in preferences.items()
+        ),
+        encoding="utf-8",
+    )
+    process = subprocess.Popen(
+        [
+            FIREFOX,
+            "-headless",
+            "-no-remote",
+            "-profile",
+            str(profile),
+            "-marionette",
+            "about:blank",
+        ],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+
+    def connect():
+        try:
+            return socket.create_connection(("127.0.0.1", port), timeout=1)
+        except OSError:
+            assert process.poll() is None, f"Firefox exited with {process.returncode}"
+            return None
+
+    try:
+        with wait_for(connect) as connection:
+            connection.settimeout(15)
+            driver = Marionette(connection)
+            driver.command("WebDriver:NewSession", capabilities={"alwaysMatch": {}})
+            try:
+                yield driver
+            finally:
+                try:
+                    driver.command("Marionette:Quit")
+                except (EOFError, OSError):
+                    pass
+                driver.reader.close()
+    finally:
+        try:
+            process.wait(timeout=6)
+        except subprocess.TimeoutExpired:
+            process.terminate()
+            process.wait(timeout=6)
+
+
+@pytest.mark.skipif(not FIREFOX, reason="Set TASTELOOP_TEST_FIREFOX to a Firefox executable")
+def test_demo_firefox_compares_and_recovers_across_tabs(local_browser_app, firefox):
+    origin, clock, tracked, events = local_browser_app
+    events["resume_recovery"].set()
+    first = firefox.command("WebDriver:GetWindowHandle")["value"]
+    firefox.navigate(origin + "/")
+    firefox.marker("#new-session:not([hidden]) fieldset:not([disabled])")
+    firefox.submit("#session-form button")
+    firefox.marker("#recommendations:not([hidden]) fieldset:not([disabled])")
+    second = firefox.command("WebDriver:NewWindow", type="tab")["handle"]
+
+    for late in (False, True):
+        clock[0] += timedelta(hours=24)
+        before = len(tracked)
+        firefox.switch(first)
+        firefox.navigate(f"{origin}/?first={int(late)}")
+        firefox.marker("#new-session:not([hidden]) fieldset:not([disabled])")
+        firefox.switch(second)
+        if late:
+            events["resume_navigation"].clear()
+            # Schedule navigation without making Marionette wait for the held response.
+            url = json.dumps(f"{origin}/?late=1")
+            firefox.js(f"setTimeout(() => {{ location.href = {url}; }}, 0);")
+            assert events["navigation_started"].wait(10)
+        else:
+            firefox.navigate(f"{origin}/?late=0")
+            firefox.marker("#new-session:not([hidden]) fieldset:not([disabled])")
+            events["resume_recovery"].clear()
+
+        firefox.switch(first)
+        firefox.submit("#session-form button")
+        if not late:
+            assert events["recovery_started"].wait(10)
+            firefox.switch(second)
+            firefox.js('document.querySelector("#persona").selectedIndex = 1;')
+            firefox.submit("#session-form button")
+            firefox.marker("#session-fields[disabled]")
+            events["resume_recovery"].set()
+
+        firefox.switch(first)
+        firefox.marker("#recommendations:not([hidden]) fieldset:not([disabled])")
+        if late:
+            events["resume_navigation"].set()
+        firefox.switch(second)
+        firefox.marker("#recommendations:not([hidden]) fieldset:not([disabled])")
+        assert tracked[before:] == [("/api/session/recover", 201)]
+        assert "brasileira" in firefox.js('return document.querySelector("#profile").textContent')
+        firefox.navigate(f"{origin}/?reopened={int(late)}")
+        firefox.marker("#recommendations:not([hidden]) fieldset:not([disabled])")
+
+    firefox.command("WebDriver:CloseWindow")
+    firefox.switch(first)
+    reopened = firefox.command("WebDriver:NewWindow", type="tab")["handle"]
+    firefox.switch(reopened)
+    firefox.navigate(origin + "/")
+    firefox.marker("#recommendations:not([hidden]) fieldset:not([disabled])")
+
+    before = len(tracked)
+    firefox.submit("#query-form button")
+    firefox.marker("#results:not([hidden]) .policy:nth-child(2)")
+    assert tracked[before:] == [("/api/recommendations", 200)]
+    assert firefox.js("return document.activeElement.id") == "results-title"
+    assert firefox.js(
+        'return [...document.querySelectorAll(".policy:nth-child(2) h4")].map(h => h.textContent)'
+    ) == [f"Refeicao individual ficticia {number}" for number in (17, "05", 59)]
+    events["fail_comparison"].set()
+    firefox.submit("#query-form button")
+    firefox.marker("#error:not([hidden])")
+    assert firefox.js('return document.activeElement.matches("#query-form button")')

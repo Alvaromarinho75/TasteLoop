@@ -22,7 +22,7 @@ T4 de personalização B aprovada e encerrada após correção dos dois P3:
 [score heurístico, comparação controlada e evidências](reports/phase-3-personalization.md).
 T5 de API protegida de recomendações encerrada após revisão e correção dos P3.
 [contrato, configuração e evidências](reports/phase-3-recommendation-http.md).
-Formulário e experimentos ainda serão construídos.
+Formulário local A/B aprovado e concluído na T6. Os experimentos continuam planejados.
 Não há métricas de produto obtidas nesta etapa.
 
 > “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
@@ -109,7 +109,8 @@ startup: o servidor não cria/migra o banco nem inventa uma origem ou segredo.
 
 `GET /health` retorna `{"status":"ok"}`. O serviço usa o banco e expõe os endpoints
 de sessão da Fase 2 e POST /api/recommendations da Fase 3/T5.
-Agente e interface permanecem futuros. Os testes usam cliente ASGI e bloqueiam conexões externas durante
+A interface mínima é servida em `/` na T6. O agente permanece planejado.
+Os testes HTTP da API usam cliente ASGI e bloqueiam conexões externas durante
 a inicialização e as requisições. Conexões de
 loopback são permitidas para o funcionamento interno do asyncio no Windows.
 Neste sandbox Windows, o teste ASGI precisou de permissão para executar fora
@@ -347,3 +348,35 @@ explicitamente com a CLI da T3; ausência/incompatibilidade gera erro sanitizado
 sem regeneração automática. Não são necessários API paga, chave ou rede externa.
 Contrato, provisionamento e limites em
 [reports/phase-3-recommendation-http.md](reports/phase-3-recommendation-http.md).
+
+## Fase 3 — T6: formulário local
+
+Prepare o banco e importe o snapshot com seed 42 conforme as instruções de
+persistência acima. Inicie o servidor com a origem e o segredo local descritos
+em Ambiente de desenvolvimento. Abra **<http://127.0.0.1:8000/>** usando o mesmo
+host e porta configurados. O segredo protege a sessão local e nenhuma chave de
+API é necessária.
+
+Selecione o perfil fictício padrão e inicie a sessão. Deixe os filtros em
+branco e use **Comparar A e B** para ver as duas listas sob as mesmas condições.
+Abra **Ver razões** para conferir os fatos de cada oferta. Recarregue a página
+para recuperar a sessão. Se ela expirou ou foi revogada, inicie outra pelo
+formulário. Abas da mesma origem compartilham a sessão do navegador. Envie
+orçamento `0,00` para ver a lista vazia ou
+`12,345` para verificar a validação de entrada. O formulário também funciona
+com orçamento em reais usando ponto decimal, sem separador de milhares.
+
+Para verificar com teclado, percorra os controles com Tab e abra as razões com
+Espaço. Reduza a janela para largura de celular para conferir a disposição das
+listas. O formulário usa JavaScript e arquivos locais. As razões, a elegibilidade
+e a ordenação vêm da API. [Escopo e evidências](reports/phase-3-minimal-form.md).
+
+Para rodar o teste de navegador opcional com o Firefox já instalado no Windows:
+
+```powershell
+$env:TASTELOOP_TEST_FIREFOX = 'C:\Program Files\Mozilla Firefox\firefox.exe'
+uv run --locked --offline pytest tests/test_demo_firefox.py
+Remove-Item Env:TASTELOOP_TEST_FIREFOX
+```
+
+O teste usa um perfil temporário, abre duas abas e executa a aplicação em loopback.

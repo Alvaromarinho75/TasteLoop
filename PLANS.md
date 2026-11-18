@@ -1,6 +1,6 @@
 # Plano de execução
 
-Atualização: 11/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
+Atualização: 18/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
 oficialmente aprovada e encerrada. T2 de elegibilidade aprovada e encerrada após P3;
 T3 de popularidade sintética aprovada e encerrada após P3; T4 de B aprovada e
 encerrada após os dois P3. T5 de recomendações HTTP aprovada tecnicamente e
@@ -11,7 +11,8 @@ T3 encerrada e publicada no commit 2e6827c. T4 encerrada/publicada em 5727860;
 T5 encerrada/publicada em bce5ce2. T6 e encerramento técnico da Fase 2
 oficialmente aprovados pelo autor após correção P2 na importação programática.
 Elegibilidade comum, referências A/B e API de recomendações concluídas.
-T6 segue por iniciar.
+T5 publicada em `63b0c653`. T6 definitivamente aprovada e encerrada localmente
+após correção do Firefox e dos dois P3. A T7 segue por iniciar.
 
 Restrição permanente registrada em 5/11/2026: R$ 0 em gastos adicionais de
 desenvolvimento, testes, demo e operação. Sem dependência de API paga,
@@ -235,6 +236,22 @@ Atualizar em mudança de fase, bloqueio observado ou decisão relevante. Registr
   No encerramento passaram 84 testes dirigidos e 394 na suíte completa.
   Ruff check/format, validate_plan e diff --check passaram. Encerramento em
   commit local, com R$ 0 e sem push, merge ou início da T6.
+
+## Fase 3 — T6: formulário mínimo
+
+- Interface local em `/`, com sessão recuperável, filtros por consulta,
+  comparação pareada pela API, contexto efetivo e projeções com razões.
+- Renderização com escape no HTML e conteúdo textual no navegador. Sem novas
+  dependências ou serviço externo. [Verificações e limites](reports/phase-3-minimal-form.md).
+- Firefox 160 reproduziu `Origin: null` na criação da sessão. O HTML usa
+  `Referrer-Policy: same-origin`. A API conserva `no-referrer` e exige origem exata.
+- A revisão independente encontrou uma corrida de cookie entre abas e perda
+  de foco na consulta. A correção usa recuperação explícita, coordenação entre
+  abas e restauração de foco. O teste Firefox é opcional na suíte habitual.
+- Aprovação definitiva do autor em 18/11/2026 após parecer independente
+  favorável. Na correção passaram 9 testes dirigidos com Firefox e 402 na suíte
+  habitual, com 1 teste opt-in pulado. Encerramento com commit local autorizado.
+  A T7 segue por iniciar. Orçamento adicional de R$ 0.
 
 ## Fase 2 — T2
 

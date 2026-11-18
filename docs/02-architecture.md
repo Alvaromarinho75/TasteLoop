@@ -5,7 +5,7 @@ e correção P2 da importação programática. Persistência, dinheiro,
 cotações, sessões/perfis e API de sessão estão disponíveis. Referência A por
 popularidade artificial aprovada e encerrada na T3 após P3; B aprovada e encerrada
 na T4 após dois P3 de testes. T5 de recomendações HTTP encerrada após dois P3.
-Agente, feedback e interface permanecem planejados.
+A T6 do formulário local está aprovada e concluída. Agente e feedback continuam planejados.
 Planejamento da Fase 3 aprovado; T1 documental aprovada e encerrada conforme
 o [protocolo específico](08-phase-3-protocol.md), que detalha os contratos desta
 fase e prevalece sobre descrições gerais de novidade/tags/variedade abaixo.
@@ -109,6 +109,8 @@ O LLM retorna status, pedido de esclarecimento e IDs de ofertas. O servidor pres
 
 Implementados na Fase 2: GET/POST/DELETE /api/session e GET /health.
 POST /api/recommendations concluído na T5 da Fase 3.
+GET / serve o formulário local da T6. As consultas reutilizam as APIs da T5
+e da Fase 2, com os mesmos controles de sessão e origem.
 As demais rotas da tabela são contratos planejados para fases posteriores.
 
 | Rota | Comportamento |

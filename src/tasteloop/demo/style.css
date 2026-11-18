@@ -1,0 +1,44 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, sans-serif;
+  color: #203027;
+  background: #f6f8f5;
+  line-height: 1.5;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 68rem; margin: 0 auto; padding: clamp(1rem, 4vw, 2.5rem); }
+header, section { margin-bottom: 1.25rem; }
+h1, h2, h3, p { margin: 0 0 .6rem; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.15rem; }
+.panel, .policy { padding: 1rem; background: #fff; border: 1px solid #b9c6bb; border-radius: .65rem; }
+.fields, .policies { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.policies { grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+label { display: block; font-weight: 600; margin-bottom: .3rem; }
+input:not([type="checkbox"]), select {
+  width: 100%; min-height: 2.75rem; padding: .45rem .6rem; background: #fff;
+  color: inherit; border: 1px solid #64796a; border-radius: .35rem; font: inherit;
+}
+.checkbox { display: flex; align-items: center; gap: .55rem; margin: .7rem 0; min-height: 2.75rem; }
+.checkbox input { width: 1.15rem; height: 1.15rem; accent-color: #20553c; }
+button {
+  min-height: 2.75rem; margin-top: .45rem; padding: .45rem .9rem; font: inherit;
+  font-weight: 650; background: #20553c; color: #fff; border: 1px solid transparent; border-radius: .35rem;
+}
+button:disabled { background: #526759; }
+a { color: #20553c; }
+:focus-visible { outline: 3px solid #135ceb; outline-offset: 3px; }
+#error { color: #8e2421; }
+#reload { display: inline-block; margin-bottom: .75rem; }
+#session-fields select { display: block; max-width: 24rem; }
+.policy { min-width: 0; }
+.policy ol { margin: 0; padding-left: 1.5rem; }
+.offer + .offer { border-top: 1px solid #ccd5ce; margin-top: .85rem; padding-top: .85rem; }
+.offer, #profile, #applied { overflow-wrap: anywhere; }
+.offer ul { padding-left: 1.15rem; margin: .4rem 0; }
+.offer summary { cursor: pointer; color: #20553c; min-height: 1.5rem; }

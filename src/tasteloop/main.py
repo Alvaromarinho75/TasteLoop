@@ -1,4 +1,4 @@
-"""Same-origin anonymous session API. Importing this module does not open storage."""
+"""Same-origin demonstration and API. Importing this module does not open storage."""
 
 import hmac
 import json
@@ -10,7 +10,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from jinja2 import Environment, FileSystemLoader
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
@@ -25,6 +26,9 @@ from tasteloop.recommendations import (
     RecommendationService,
 )
 from tasteloop.sessions import SessionStore, SessionUnavailable, utc_now
+
+DEMO_FILES = Path(__file__).with_name("demo")
+DEMO_TEMPLATES = Environment(loader=FileSystemLoader(DEMO_FILES), autoescape=True)
 
 
 class HealthResponse(BaseModel):
@@ -67,6 +71,23 @@ def _cookie(request: Request, name: str) -> str | None:
     return values[0] if values else None
 
 
+def _same_transport(request: Request, settings: HttpSettings) -> bool:
+    return (
+        request.headers.getlist("host") == [settings.authority]
+        and request.url.scheme == settings.origin.split(":", 1)[0]
+    )
+
+
+def _clear_session_cookie(response: Response, settings: HttpSettings) -> None:
+    response.delete_cookie(
+        settings.cookie_name,
+        path="/",
+        secure=settings.secure_cookie,
+        httponly=True,
+        samesite="strict",
+    )
+
+
 def create_app(
     *,
     settings: HttpSettings | None = None,
@@ -83,6 +104,7 @@ def create_app(
             catalog = await run_in_threadpool(CatalogStore(db).load, configured.snapshot_id)
             app.state.settings = configured
             app.state.personas = frozenset(persona.id for persona in catalog.personas)
+            app.state.demo_catalog = catalog
             app.state.store = SessionStore(db, clock=clock)
             app.state.recommendations = RecommendationService(
                 app.state.store, PopularityFiles(popularity_directory)
@@ -105,10 +127,7 @@ def create_app(
             mutable = request.method not in {"GET", "HEAD", "OPTIONS"}
             if (mutable or origins) and origins != [configured.origin]:
                 return _error(403, "Origin rejected")
-            if (
-                request.headers.getlist("host") != [configured.authority]
-                or request.url.scheme != configured.origin.split(":", 1)[0]
-            ):
+            if not _same_transport(request, configured):
                 return _error(400, "Request origin mismatch")
             session_route = request.url.path == "/api/session" and request.method in {
                 "GET",
@@ -118,19 +137,26 @@ def create_app(
             recommendation_route = (
                 request.url.path == "/api/recommendations" and request.method == "POST"
             )
-            if not (session_route or recommendation_route):
+            recovery_route = request.url.path == "/api/session/recover" and request.method == "POST"
+            creates_session = recovery_route or (session_route and request.method == "POST")
+            if not (session_route or recommendation_route or recovery_route):
                 return await call_next(request)
             token = _cookie(request, configured.cookie_name)
             store = request.app.state.store
             session = None
             if token is not None:
-                session = await run_in_threadpool(store.authenticate, token)
-                digest = sha256(token.encode("ascii")).hexdigest()
-                if not request.app.state.limits.allow(
-                    "session:" + digest, configured.requests_per_minute
-                ):
-                    return _error(429, "Rate limit exceeded")
-            elif not (session_route and request.method == "POST"):
+                try:
+                    session = await run_in_threadpool(store.authenticate, token)
+                except SessionUnavailable:
+                    if not recovery_route:
+                        raise
+                else:
+                    digest = sha256(token.encode("ascii")).hexdigest()
+                    if not request.app.state.limits.allow(
+                        "session:" + digest, configured.requests_per_minute
+                    ):
+                        return _error(429, "Rate limit exceeded")
+            elif not creates_session:
                 raise SessionUnavailable("session unavailable")
             if mutable and session is not None:
                 supplied = request.headers.getlist("x-csrf-token")
@@ -142,7 +168,7 @@ def create_app(
                     or not hmac.compare_digest(supplied[0], expected)
                 ):
                     return _error(403, "CSRF rejected")
-            if session_route and request.method == "POST" and session is not None:
+            if creates_session and session is not None:
                 return _error(409, "Session already exists")
             if request.query_params:
                 return _error(422, "Query parameters are not accepted")
@@ -153,7 +179,7 @@ def create_app(
                     or types[0].split(";", 1)[0].strip().lower() != "application/json"
                 ):
                     return _error(415, "application/json required")
-                if session_route:
+                if creates_session:
                     peer = request.client.host if request.client else "unknown"
                     if not request.app.state.limits.allow(
                         "create:" + peer, configured.creations_per_minute
@@ -201,6 +227,7 @@ def create_app(
         )
 
     @app.post("/api/session")
+    @app.post("/api/session/recover", include_in_schema=False)
     async def post_session(request: Request):
         data = bytearray()
         async for chunk in request.stream():
@@ -235,14 +262,48 @@ def create_app(
         configured = request.app.state.settings
         request.app.state.store.delete(request.state.session_token)
         response = Response(status_code=204)
-        response.delete_cookie(
-            configured.cookie_name,
-            path="/",
-            secure=configured.secure_cookie,
-            httponly=True,
-            samesite="strict",
-        )
+        _clear_session_cookie(response, configured)
         return response
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def demo(request: Request):
+        state = request.app.state
+        configured = state.settings
+        if not _same_transport(request, configured):
+            return _error(400, "Request origin mismatch")
+        catalog = state.demo_catalog
+        stale_cookie = False
+        try:
+            token = _cookie(request, configured.cookie_name)
+            if token is not None:
+                catalog, _ = state.store.read_catalog_profile(token)
+        except SessionUnavailable:
+            stale_cookie = True
+        # A late navigation response must never overwrite a newer cookie.
+        return HTMLResponse(
+            DEMO_TEMPLATES.get_template("index.html").render(
+                areas=catalog.areas, personas=state.demo_catalog.personas, stale_cookie=stale_cookie
+            ),
+            headers={
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                # With no-referrer, a same-origin fetch POST can send Origin: null.
+                "Referrer-Policy": "same-origin",
+                "Content-Security-Policy": (
+                    "default-src 'none'; script-src 'self'; style-src 'self'; "
+                    "connect-src 'self'; form-action 'none'; "
+                    "frame-ancestors 'none'; base-uri 'none'"
+                ),
+            },
+        )
+
+    @app.get("/demo/app.js", include_in_schema=False)
+    def demo_script():
+        return FileResponse(DEMO_FILES / "app.js", media_type="text/javascript")
+
+    @app.get("/demo/style.css", include_in_schema=False)
+    def demo_styles():
+        return FileResponse(DEMO_FILES / "style.css", media_type="text/css")
 
     @app.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:

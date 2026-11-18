@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TasteLoop | Comparação de recomendações</title>
+  <link rel="stylesheet" href="/demo/style.css">
+  <script src="/demo/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>TasteLoop</h1>
+      <p>Compare recomendações de refeições em um catálogo fictício.</p>
+    </header>
+
+    <noscript><p>Ative o JavaScript para usar o formulário.</p></noscript>
+    <p id="status" role="status" data-stale-cookie="{{ 'true' if stale_cookie else 'false' }}">Verificando a sessão…</p>
+    <p id="error" role="alert" hidden></p>
+    <a id="reload" href="/" hidden>Recarregar sessão</a>
+
+    <section id="new-session" class="panel" aria-labelledby="session-title" hidden>
+      <h2 id="session-title">Iniciar demonstração</h2>
+      <form id="session-form" method="post">
+        <fieldset id="session-fields" disabled>
+          <label for="persona">Perfil fictício</label>
+          <select id="persona" required>
+            {% for persona in personas %}<option value="{{ persona.id }}">{{ persona.name }}</option>{% endfor %}
+          </select>
+          <button type="submit">Iniciar sessão</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="recommendations" class="panel" aria-labelledby="query-title" hidden>
+      <h2 id="query-title">Buscar recomendações</h2>
+      <p id="profile"></p>
+      <p id="instructions">Deixe área, orçamento e prazo em branco para usar o perfil. Mudanças valem só para esta consulta.</p>
+      <form id="query-form" method="post" aria-describedby="instructions">
+        <fieldset id="query-fields" disabled>
+          <div class="fields">
+            <div>
+              <label for="area">Área de entrega</label>
+              <select id="area">
+                <option value="">Usar área do perfil</option>
+                {% for area in areas %}<option value="{{ area.id }}">{{ area.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="budget">Orçamento total (R$)</label>
+              <input id="budget" type="text" inputmode="decimal" maxlength="20" placeholder="40,00">
+            </div>
+            <div>
+              <label for="eta">Prazo máximo (minutos)</label>
+              <input id="eta" type="text" inputmode="numeric" maxlength="19" placeholder="35">
+            </div>
+            <div>
+              <label for="policy">Política</label>
+              <select id="policy">
+                <option value="compare">Comparar A e B</option>
+                <option value="A">A · Popularidade sintética</option>
+                <option value="B">B · Personalização</option>
+              </select>
+            </div>
+          </div>
+          <label class="checkbox" for="vegetarian">
+            <input id="vegetarian" type="checkbox" aria-describedby="diet-note">
+            Exigir opção vegetariana
+          </label>
+          <p id="diet-note" hidden>O perfil exige opção vegetariana.</p>
+          <button type="submit">Consultar ofertas</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <section id="results" aria-labelledby="results-title" hidden>
+      <h2 id="results-title" tabindex="-1">Resultados</h2>
+      <p id="applied"></p>
+      <p>As contagens de popularidade são sintéticas. Os scores de B são heurísticos, sem interpretação probabilística.</p>
+      <div id="policies" class="policies"></div>
+    </section>
+  </main>
+</body>
+</html>

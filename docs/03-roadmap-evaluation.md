@@ -7,7 +7,7 @@ de domínio, banco, dinheiro/cotações e isolamento verificados na
 encerrada; T2 de elegibilidade encerrada após P3. Planejamento e [protocolo v1](08-phase-3-protocol.md)
 aprovados; referência A da T3 aprovada e encerrada após P3. B da T4 aprovada e
 encerrada após dois P3, sem formulário; [evidências T4](../reports/phase-3-personalization.md).
-T5 de API protegida encerrada após dois P3. T6 não iniciada.
+T5 de API protegida encerrada após dois P3. Formulário mínimo da T6 aprovado e concluído.
 [Evidências T5](../reports/phase-3-recommendation-http.md).
 Evidências no [relatório T3](../reports/phase-3-popularity.md). As horas
 abaixo continuam estimativas de planejamento, não esforço medido.

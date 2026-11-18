@@ -15,6 +15,7 @@ T4 acrescenta B por categorias/contexto, aprovada e encerrada após os dois P3, 
 novidade zero; sem API/UI ou aprendizagem. [Evidências](reports/phase-3-personalization.md).
 T5 integra a API protegida de recomendações e foi encerrada após os dois P3,
 sem formulário ou persistência de interações. [Evidências](reports/phase-3-recommendation-http.md).
+A T6 do formulário local A/B está aprovada e concluída. [Evidências](reports/phase-3-minimal-form.md).
 
 **Propósito:** demonstrar a construção de um produto de IA que transforma uma intenção em recomendações válidas, registra feedback e mede o que melhora, com custo e permissões controlados.
 
