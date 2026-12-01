@@ -81,6 +81,34 @@ class Marionette:
             "button.focus(); button.click();"
         )
 
+    def keys(self, keys, modifier=None):
+        actions = [
+            {"type": action, "value": key} for key in keys for action in ("keyDown", "keyUp")
+        ]
+        if modifier is not None:
+            actions.insert(0, {"type": "keyDown", "value": modifier})
+            actions.append({"type": "keyUp", "value": modifier})
+        self.command(
+            "WebDriver:PerformActions",
+            actions=[
+                {
+                    "type": "key",
+                    "id": "keyboard",
+                    "actions": actions,
+                }
+            ],
+        )
+
+    def focus_is(self, selector):
+        return self.js(f"return document.activeElement.matches({json.dumps(selector)})")
+
+    def tab_to(self, selector, *, reverse=False):
+        for _ in range(40):
+            if self.focus_is(selector):
+                return
+            self.keys("\ue004", modifier="\ue008" if reverse else None)
+        pytest.fail(f"Tab did not reach {selector}")
+
 
 @pytest.fixture
 def local_browser_app(tmp_path):
@@ -94,6 +122,7 @@ def local_browser_app(tmp_path):
     navigation_started, resume_navigation = Event(), Event()
     recovery_started, resume_recovery = Event(), Event()
     fail_comparison = Event()
+    hold_chat, chat_started, resume_chat = Event(), Event(), Event()
     with socket.socket() as bound:
         bound.bind(("127.0.0.1", 0))
         origin = f"http://127.0.0.1:{bound.getsockname()[1]}"
@@ -118,6 +147,9 @@ def local_browser_app(tmp_path):
                     if delayed_navigation:
                         navigation_started.set()
                         await asyncio.to_thread(resume_navigation.wait, 20)
+                    if path == "/api/conversations" and hold_chat.is_set():
+                        chat_started.set()
+                        await asyncio.to_thread(resume_chat.wait, 20)
                     if scope["method"] == "POST":
                         tracked.append((path, message["status"]))
                 await send(message)
@@ -142,11 +174,15 @@ def local_browser_app(tmp_path):
                     "recovery_started": recovery_started,
                     "resume_recovery": resume_recovery,
                     "fail_comparison": fail_comparison,
+                    "hold_chat": hold_chat,
+                    "chat_started": chat_started,
+                    "resume_chat": resume_chat,
                 },
             )
         finally:
             resume_navigation.set()
             resume_recovery.set()
+            resume_chat.set()
             server.should_exit = True
             thread.join(10)
 
@@ -177,26 +213,30 @@ def firefox(tmp_path):
         ),
         encoding="utf-8",
     )
-    process = subprocess.Popen(
-        [
-            FIREFOX,
-            "-headless",
-            "-no-remote",
-            "-profile",
-            str(profile),
-            "-marionette",
-            "about:blank",
-        ],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-    )
+    log = tmp_path / "firefox.log"
+    with log.open("wb") as output:
+        process = subprocess.Popen(
+            [
+                FIREFOX,
+                "-headless",
+                "-no-remote",
+                "-profile",
+                str(profile),
+                "-marionette",
+                "about:blank",
+            ],
+            stdout=output,
+            stderr=subprocess.STDOUT,
+        )
 
     def connect():
         try:
             return socket.create_connection(("127.0.0.1", port), timeout=1)
         except OSError:
-            assert process.poll() is None, f"Firefox exited with {process.returncode}"
+            assert process.poll() is None, (
+                f"Firefox exited with {process.returncode}: "
+                f"{log.read_text(encoding='utf-8', errors='replace')}"
+            )
             return None
 
     try:
@@ -289,3 +329,298 @@ def test_demo_firefox_compares_and_recovers_across_tabs(local_browser_app, firef
     firefox.submit("#query-form button")
     firefox.marker("#error:not([hidden])")
     assert firefox.js('return document.activeElement.matches("#query-form button")')
+
+
+@pytest.mark.skipif(not FIREFOX, reason="Set TASTELOOP_TEST_FIREFOX to a Firefox executable")
+def test_demo_firefox_chat_parity_reset_and_stale_response(local_browser_app, firefox):
+    origin, clock, tracked, events = local_browser_app
+    events["resume_recovery"].set()
+    firefox.navigate(origin + "/")
+    firefox.marker("#new-session:not([hidden]) fieldset:not([disabled])")
+    firefox.js('document.querySelector("#persona").value = "persona-03";')
+    firefox.submit("#session-form button")
+    firefox.marker("#recommendations:not([hidden]) fieldset:not([disabled])")
+    firefox.submit("#open-chat")
+    assert firefox.js("return document.activeElement.id") == "chat-message"
+
+    def say(message):
+        firefox.js(
+            f'document.querySelector("#chat-message").value = {json.dumps(message)};'
+            'document.querySelector("#chat-form").requestSubmit();'
+        )
+
+    say("Até 30, no Norte")
+    wait_for(
+        lambda: (
+            "orçamento em reais"
+            in firefox.js('return document.querySelector("#chat-log").textContent')
+        )
+    )
+    assert firefox.js('return document.querySelectorAll("#chat-results .offer").length') == 0
+    say("30 min")
+    firefox.marker("#chat-results .offer")
+    facts = firefox.js(
+        'return [...document.querySelectorAll("#chat-results .offer")].map(x => x.textContent)'
+    )
+    applied = firefox.js('return document.querySelector("#chat-results > p").textContent')
+    assert "Norte" in applied and "30 min" in applied and "R$ 50,00" in applied
+    assert firefox.focus_is("#chat-results-title")
+
+    firefox.submit("#open-form")
+    assert firefox.js("return document.activeElement.id") == "area"
+    firefox.js(
+        'document.querySelector("#area").value = "demo-north";'
+        'document.querySelector("#eta").value = "30";'
+        'document.querySelector("#policy").value = "B";'
+    )
+    firefox.submit("#query-form button")
+    firefox.marker("#results:not([hidden]) .offer")
+    assert (
+        firefox.js(
+            'return [...document.querySelectorAll("#results .offer")].map(x => x.textContent)'
+        )
+        == facts
+    )
+    assert firefox.js('return document.querySelector("#applied").textContent') == applied
+    before = firefox.js(
+        'return [...document.querySelectorAll("#results .offer h4")].map(x => x.textContent)'
+    )
+    firefox.js(
+        'const offer = document.querySelector("#results .offer:last-child");'
+        'Array.from(offer.querySelectorAll(".feedback-actions button")).find('
+        'button => button.textContent === "Gostei").click();'
+    )
+    wait_for(
+        lambda: (
+            "Peso por categoria: +1"
+            in firefox.js(
+                'return document.querySelector("#results .offer:last-child .feedback-receipt")'
+                ".textContent"
+            )
+        )
+    )
+    firefox.submit("#query-form button")
+    firefox.marker("#results:not([hidden]) .offer")
+    assert (
+        firefox.js(
+            'return [...document.querySelectorAll("#results .offer h4")].map(x => x.textContent)'
+        )
+        != before
+    )
+    firefox.submit("#open-chat")
+    say("30 min")
+    wait_for(
+        lambda: (
+            "precisa ser reiniciada"
+            in firefox.js('return document.querySelector("#error").textContent')
+        )
+    )
+    firefox.submit("#chat-reset")
+    wait_for(lambda: tracked[-1] == ("/api/conversations", 204))
+    wait_for(
+        lambda: firefox.js(
+            'return !document.querySelector("#chat-log").hasChildNodes()'
+            ' && !document.querySelector("#chat-fields").disabled'
+        )
+    )
+
+    say("Até R$ 0, no Norte")
+    wait_for(
+        lambda: (
+            "Nenhuma oferta"
+            in firefox.js('return document.querySelector("#chat-results").textContent')
+        )
+    )
+    say("Até R$ 92.233.720.368.547.758,07")
+    wait_for(
+        lambda: (
+            "92.233.720.368.547.758,07"
+            in firefox.js('return document.querySelector("#chat-results").textContent')
+        )
+    )
+
+    clock[0] += timedelta(minutes=15)
+    say("30 min")
+    firefox.marker("#error:not([hidden])")
+    assert firefox.js('return document.querySelector("#chat-log").textContent') == ""
+    say("Até 30")
+    wait_for(
+        lambda: (
+            "orçamento em reais"
+            in firefox.js('return document.querySelector("#chat-log").textContent')
+        )
+    )
+
+    events["hold_chat"].set()
+    say("30 min")
+    assert events["chat_started"].wait(10)
+    firefox.marker("#chat-fields[disabled]")
+    say("R$ 20")
+    firefox.submit("#open-form")
+    firefox.submit("#open-chat")
+    before = len(tracked)
+    events["resume_chat"].set()
+    firefox.marker("#chat-fields:not([disabled])")
+    assert tracked[before:] == [("/api/conversations", 200)]
+    assert firefox.js('return document.querySelector("#chat-log").textContent') == ""
+    assert firefox.js('return document.querySelector("#chat-results").textContent') == ""
+
+    say("<img src=x>")
+    wait_for(
+        lambda: (
+            "<img src=x>" in firefox.js('return document.querySelector("#chat-log").textContent')
+        )
+    )
+    assert not firefox.js('return !!document.querySelector("#chat-log img")')
+    firefox.marker("#chat-fields:not([disabled])")
+
+    # Let the older session publish, but hold its HTTP response while a second
+    # tab revokes it and creates a new session in the browser's shared cookie jar.
+    events["chat_started"].clear()
+    events["resume_chat"].clear()
+    say("Até R$ 50, no Norte")
+    assert events["chat_started"].wait(10)
+    old_tab = firefox.command("WebDriver:GetWindowHandle")["value"]
+    new_tab = firefox.command("WebDriver:NewWindow", type="tab")["handle"]
+    firefox.switch(new_tab)
+    firefox.navigate(origin + "/")
+    firefox.marker("#recommendations:not([hidden])")
+    firefox.js(
+        'fetch("/api/session").then(r => r.json()).then(session => fetch("/api/session", {'
+        'method: "DELETE", headers: {"X-CSRF-Token": session.csrf_token}'
+        "})).then(r => { document.body.dataset.deleted = r.status; });"
+    )
+    firefox.marker('body[data-deleted="204"]')
+    firefox.navigate(origin + "/")
+    firefox.marker("#new-session:not([hidden]) fieldset:not([disabled])")
+    firefox.submit("#session-form button")
+    firefox.marker("#recommendations:not([hidden])")
+    firefox.switch(old_tab)
+    firefox.marker("#reload:not([hidden])")
+    events["resume_chat"].set()
+    wait_for(lambda: tracked[-1] == ("/api/conversations", 200))
+    assert firefox.js('return document.querySelector("#chat").hidden')
+    assert firefox.js('return document.querySelector("#chat-results").textContent') == ""
+    firefox.navigate(origin + "/")
+    firefox.marker("#recommendations:not([hidden])")
+    firefox.submit("#open-chat")
+    firefox.submit("#open-form")
+    firefox.marker("#recommendations:not([hidden])")
+
+
+@pytest.mark.skipif(not FIREFOX, reason="Set TASTELOOP_TEST_FIREFOX to a Firefox executable")
+@pytest.mark.parametrize("width,height", [(1280, 900), (390, 844)])
+def test_demo_firefox_keyboard_and_feedback(local_browser_app, firefox, width, height):
+    origin, _, tracked, events = local_browser_app
+    events["resume_recovery"].set()
+    firefox.command("WebDriver:SetWindowRect", width=width, height=height)
+
+    def start_session():
+        firefox.navigate(origin + "/")
+        firefox.marker("#session-fields:not([disabled])")
+        firefox.tab_to("#persona")
+        firefox.keys(["\ue011", "\ue015", "\ue015"])
+        assert firefox.js('return document.querySelector("#persona").value') == "persona-03"
+        firefox.keys(["\ue004", "\ue007"])
+        firefox.marker("#query-fields:not([disabled])")
+        assert firefox.focus_is("#open-chat")
+
+    def consult_north():
+        firefox.tab_to("#area")
+        firefox.keys(["\ue010", "\ue004", "\ue004"])
+        assert firefox.focus_is("#eta")
+        firefox.keys("30")
+        firefox.tab_to("#query-form button")
+        firefox.keys("\ue007")
+        firefox.marker("#results:not([hidden]) .policy:nth-child(2)")
+        assert firefox.focus_is("#results-title")
+
+    def offers(policy):
+        return firefox.js(
+            f'return [...document.querySelectorAll("#policies .policy:{policy}-child h4")]'
+            ".map(h => h.textContent)"
+        )
+
+    start_session()
+    print(f"Firefox viewport: {firefox.js('return [innerWidth, innerHeight]')}")
+    assert firefox.js("return innerWidth") == width
+    assert firefox.js(
+        'return document.activeElement.matches(":focus-visible") && '
+        'getComputedStyle(document.activeElement).outlineStyle === "solid"'
+    )
+    firefox.keys("\ue007")
+    assert firefox.focus_is("#chat-message")
+    firefox.keys("Até 30, no Norte\ue007")
+    wait_for(
+        lambda: firefox.js(
+            'return document.querySelector("#chat-log").textContent.includes("orçamento em reais")'
+        )
+    )
+    assert firefox.focus_is("#chat-message")
+    firefox.keys("30 min\ue007")
+    firefox.marker("#chat-results .offer")
+    assert firefox.focus_is("#chat-results-title")
+    firefox.keys("\ue004")
+    assert firefox.focus_is("#chat-results .offer:first-child summary")
+    firefox.keys("\ue007")
+    assert firefox.js('return document.activeElement.closest("details").open')
+    chat_offers = firefox.js(
+        'return [...document.querySelectorAll("#chat-results h4")].map(h => h.textContent)'
+    )
+    assert [name.split()[-1] for name in chat_offers] == ["05", "20", "51"]
+    context = firefox.js('return document.querySelector("#chat-results > p").textContent')
+    assert "Norte" in context and "R$ 50,00" in context and "30 min" in context
+    firefox.tab_to("#chat-reset", reverse=True)
+    firefox.keys("\ue007")
+    wait_for(lambda: tracked[-1] == ("/api/conversations", 204))
+    wait_for(lambda: firefox.focus_is("#chat-message"))
+    assert firefox.js('return document.querySelector("#chat-log").textContent') == ""
+    firefox.tab_to("#open-form", reverse=True)
+    firefox.keys("\ue007")
+    assert firefox.focus_is("#area")
+    consult_north()
+    assert offers("last") == chat_offers
+    assert firefox.js('return document.querySelector("#applied").textContent') == context
+
+    firefox.command("WebDriver:DeleteAllCookies")
+    start_session()
+    consult_north()
+    if width == 390:
+        assert firefox.js(
+            'const [a, b] = document.querySelectorAll("#policies .policy");'
+            "return a.getBoundingClientRect().bottom < b.getBoundingClientRect().top "
+            "&& document.documentElement.scrollWidth <= document.documentElement.clientWidth"
+        )
+
+    before_a = offers("first")
+    assert offers("last") == chat_offers
+    target = "#policies .policy:last-child .offer:last-child"
+    assert (
+        firefox.js(f'return document.querySelector("{target} .offer-position").textContent')
+        == "B · 3º lugar"
+    )
+    firefox.tab_to(f"{target} .feedback-actions button")
+    firefox.keys("\ue007")
+    wait_for(lambda: firefox.focus_is(f"{target} .feedback-receipt"))
+    assert "Gostei" in firefox.js("return document.activeElement.textContent")
+    assert chat_offers[-1] in firefox.js("return document.activeElement.textContent")
+    firefox.keys("\ue004")
+    assert firefox.focus_is(f"{target} .feedback-refresh")
+    firefox.keys("\ue007")
+    wait_for(lambda: firefox.js('return !document.querySelector("#ranking-change").hidden'))
+    assert "3º para o 2º lugar" in firefox.js(
+        'return document.querySelector("#ranking-change").textContent'
+    )
+    assert offers("first") == before_a
+    assert [name.split()[-1] for name in offers("last")] == ["05", "51", "22"]
+    assert tracked.count(("/api/feedback", 200)) == 1
+
+    firefox.tab_to("#budget", reverse=True)
+    firefox.keys("92233720368547758,07")
+    firefox.tab_to("#query-form button")
+    firefox.keys("\ue007")
+    wait_for(lambda: firefox.focus_is("#results-title"))
+    assert "92.233.720.368.547.758,07" in firefox.js(
+        'return document.querySelector("#applied").textContent'
+    )
+    assert firefox.js('return document.querySelector("#ranking-change").hidden')

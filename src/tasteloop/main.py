@@ -7,16 +7,31 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal, Self
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from jinja2 import Environment, FileSystemLoader
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 from starlette.concurrency import run_in_threadpool
 
 from tasteloop.catalog_store import CatalogStore
+from tasteloop.conversations import (
+    ConversationCapacityExceeded,
+    ConversationConflict,
+    ConversationResponse,
+    ConversationService,
+    ConversationUnavailable,
+)
 from tasteloop.database import Database, DatabaseConfig
+from tasteloop.feedback import (
+    ExposureContextChanged,
+    FeedbackConflict,
+    FeedbackReceipt,
+    FeedbackRequest,
+    FeedbackService,
+    FeedbackTargetUnavailable,
+)
 from tasteloop.http_security import HttpSettings, RateLimits
 from tasteloop.recommendations import (
     InvalidRecommendation,
@@ -29,6 +44,7 @@ from tasteloop.sessions import SessionStore, SessionUnavailable, utc_now
 
 DEMO_FILES = Path(__file__).with_name("demo")
 DEMO_TEMPLATES = Environment(loader=FileSystemLoader(DEMO_FILES), autoescape=True)
+EXPOSURE_HEADER = "X-TasteLoop-Exposure"
 
 
 class HealthResponse(BaseModel):
@@ -38,6 +54,42 @@ class HealthResponse(BaseModel):
 class SessionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     persona_id: str = Field(strict=True, min_length=1, max_length=128, pattern=r"^[a-z][a-z0-9-]*$")
+
+
+class ConversationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    action: Literal["send", "reset"]
+    message: Annotated[str, Field(min_length=1, max_length=500)] | None
+    conversation_id: Annotated[str, Field(pattern=r"^[0-9a-f]{32}$")] | None
+    revision: Annotated[int, Field(ge=1, le=20)] | None
+
+    @model_validator(mode="after")
+    def verify_action(self) -> Self:
+        if (self.conversation_id is None) != (self.revision is None):
+            raise ValueError("conversation ID and revision must be supplied together")
+        if self.action == "reset":
+            if self.message is not None or self.conversation_id is None:
+                raise ValueError("reset requires an existing reference and no message")
+        elif self.message is None or not self.message.strip():
+            raise ValueError("send requires a nonempty message")
+        else:
+            # Escaped lone surrogates are not valid Unicode text.
+            self.message.encode("utf-8")
+        return self
+
+
+class RequestBodyTooLarge(ValueError):
+    pass
+
+
+async def _read_json(request: Request) -> Any:
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > 4096:
+            raise RequestBodyTooLarge
+        data.extend(chunk)
+    return json.loads(data.decode("utf-8"), object_pairs_hook=_unique_json_object)
 
 
 def _error(status: int, detail: str) -> JSONResponse:
@@ -109,6 +161,8 @@ def create_app(
             app.state.recommendations = RecommendationService(
                 app.state.store, PopularityFiles(popularity_directory)
             )
+            app.state.conversations = ConversationService(app.state.recommendations)
+            app.state.feedback = FeedbackService(app.state.store)
             app.state.limits = RateLimits()
             yield
         finally:
@@ -134,12 +188,13 @@ def create_app(
                 "POST",
                 "DELETE",
             }
-            recommendation_route = (
-                request.url.path == "/api/recommendations" and request.method == "POST"
+            interaction_route = (
+                request.url.path in {"/api/recommendations", "/api/conversations", "/api/feedback"}
+                and request.method == "POST"
             )
             recovery_route = request.url.path == "/api/session/recover" and request.method == "POST"
             creates_session = recovery_route or (session_route and request.method == "POST")
-            if not (session_route or recommendation_route or recovery_route):
+            if not (session_route or interaction_route or recovery_route):
                 return await call_next(request)
             token = _cookie(request, configured.cookie_name)
             store = request.app.state.store
@@ -170,7 +225,7 @@ def create_app(
                     return _error(403, "CSRF rejected")
             if creates_session and session is not None:
                 return _error(409, "Session already exists")
-            if request.query_params:
+            if request.scope["query_string"]:
                 return _error(422, "Query parameters are not accepted")
             if request.method == "POST":
                 types = request.headers.getlist("content-type")
@@ -260,7 +315,7 @@ def create_app(
     @app.delete("/api/session", status_code=204)
     def delete_session(request: Request):
         configured = request.app.state.settings
-        request.app.state.store.delete(request.state.session_token)
+        request.app.state.conversations.delete_session(request.state.session_token)
         response = Response(status_code=204)
         _clear_session_cookie(response, configured)
         return response
@@ -322,23 +377,92 @@ def create_app(
             }
         },
     )
-    async def post_recommendations(request: Request):
-        data = bytearray()
-        async for chunk in request.stream():
-            if len(data) + len(chunk) > 4096:
-                return _error(413, "Request body too large")
-            data.extend(chunk)
+    async def post_recommendations(request: Request, response: Response):
         try:
-            payload = json.loads(data.decode("utf-8"), object_pairs_hook=_unique_json_object)
-            body = RecommendationRequest.model_validate(payload)
+            body = RecommendationRequest.model_validate(await _read_json(request))
+        except RequestBodyTooLarge:
+            return _error(413, "Request body too large")
         except (ValueError, RecursionError):
             return _error(422, "Invalid recommendation request")
         try:
-            return await run_in_threadpool(
-                request.app.state.recommendations.recommend, request.state.session_token, body
+            token = request.state.session_token
+            data = await run_in_threadpool(request.app.state.recommendations.recommend, token, body)
+            response.headers[EXPOSURE_HEADER] = await run_in_threadpool(
+                request.app.state.feedback.expose, token, data, source="form"
             )
+            return data
         except InvalidRecommendation:
             return _error(422, "Unknown catalog area")
+        except ExposureContextChanged:
+            return _error(409, "Recommendation context changed")
+
+    @app.post(
+        "/api/conversations",
+        response_model=ConversationResponse,
+        responses={204: {"description": "Conversation reset"}},
+        openapi_extra={
+            "requestBody": {
+                "required": True,
+                "content": {
+                    "application/json": {"schema": ConversationRequest.model_json_schema()}
+                },
+            },
+        },
+    )
+    async def post_conversations(request: Request, response: Response):
+        try:
+            body = ConversationRequest.model_validate(await _read_json(request))
+        except RequestBodyTooLarge:
+            return _error(413, "Request body too large")
+        except (ValueError, RecursionError):
+            return _error(422, "Invalid conversation request")
+
+        service = request.app.state.conversations
+        token = request.state.session_token
+        exposure = None
+
+        def expose(data):
+            nonlocal exposure
+            exposure = request.app.state.feedback.expose(token, data, source="conversation")
+
+        try:
+            if body.action == "reset":
+                await run_in_threadpool(service.reset, token, body.conversation_id, body.revision)
+                return Response(status_code=204)
+            data = await run_in_threadpool(
+                service.send,
+                token,
+                body.message,
+                conversation_id=body.conversation_id,
+                revision=body.revision,
+                before_publish=expose,
+            )
+            if exposure is not None:
+                response.headers[EXPOSURE_HEADER] = exposure
+            return data
+        except ConversationUnavailable:
+            return _error(404, "Conversation unavailable")
+        except ConversationConflict as error:
+            return _error(409, str(error))
+        except ConversationCapacityExceeded:
+            return _error(429, "Conversation capacity exceeded")
+
+    @app.post("/api/feedback", response_model=FeedbackReceipt)
+    async def post_feedback(request: Request):
+        try:
+            body = FeedbackRequest.model_validate(await _read_json(request))
+        except RequestBodyTooLarge:
+            return _error(413, "Request body too large")
+        except (ValueError, RecursionError):
+            return _error(422, "Invalid feedback request")
+        try:
+            return await run_in_threadpool(
+                request.app.state.feedback.submit, request.state.session_token, body
+            )
+        except FeedbackTargetUnavailable:
+            return _error(404, "Feedback target unavailable")
+        except FeedbackConflict:
+            return _error(409, "Feedback event conflict")
 
     return app
 

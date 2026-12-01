@@ -145,7 +145,7 @@ def assert_reason_facts(reasons, *, count, total, eta):
     assert reference == datetime(2026, 11, 4, 18, tzinfo=UTC)
 
 
-def test_compare_is_deterministic_exact_and_does_not_modify_storage(api):
+def test_compare_is_deterministic_exact_and_only_records_exposure(api):
     with api.p.db.engine.connect() as connection:
         before = "\n".join(connection.connection.driver_connection.iterdump())
     response = post(api)
@@ -200,11 +200,18 @@ def test_compare_is_deterministic_exact_and_does_not_modify_storage(api):
             assert item["total_cents"] == item["price_cents"] + item["fee_cents"] == total
             assert item["eta_minutes"] == eta
             assert_reason_facts(item["reasons"], count=count, total=total, eta=eta)
-    assert post(api).content == response.content
+    repeated = post(api)
+    assert repeated.content == response.content
+    assert repeated.headers["X-TasteLoop-Exposure"] != response.headers["X-TasteLoop-Exposure"]
     assert api.client.get("/api/session").json()["profile"]["version"] == 1
     with api.p.db.engine.connect() as connection:
-        assert "\n".join(connection.connection.driver_connection.iterdump()) == before
+        dump = list(connection.connection.driver_connection.iterdump())
         assert "recommendations" not in inspect(connection).get_table_names()
+    exposure_prefixes = ('INSERT INTO "recommendation_exposures"', 'INSERT INTO "exposed_offers"')
+    recorded = [line for line in dump if line.startswith(exposure_prefixes)]
+    assert sum(line.startswith(exposure_prefixes[0]) for line in recorded) == 2
+    assert sum(line.startswith(exposure_prefixes[1]) for line in recorded) == 12
+    assert "\n".join(line for line in dump if not line.startswith(exposure_prefixes)) == before
 
 
 def test_compare_calls_eligibility_once_and_shares_all_objects_before_projection(api, monkeypatch):

@@ -37,8 +37,21 @@ a { color: #20553c; }
 #reload { display: inline-block; margin-bottom: .75rem; }
 #session-fields select { display: block; max-width: 24rem; }
 .policy { min-width: 0; }
-.policy ol { margin: 0; padding-left: 1.5rem; }
+.policy ol { margin: 0; padding-left: 0; }
 .offer + .offer { border-top: 1px solid #ccd5ce; margin-top: .85rem; padding-top: .85rem; }
 .offer, #profile, #applied { overflow-wrap: anywhere; }
+.offer::marker { content: ""; }
+.policy .offer-position { color: #20553c; font-size: .9rem; font-weight: 650; }
+.offer h4 { margin: 0 0 .3rem; }
 .offer ul { padding-left: 1.15rem; margin: .4rem 0; }
 .offer summary { cursor: pointer; color: #20553c; min-height: 1.5rem; }
+#chat-instructions, #chat-form { margin-top: 1rem; }
+#chat-log, #chat-results { overflow-wrap: anywhere; }
+#chat-log:empty, #chat-results:empty { display: none; }
+.feedback-actions { margin-top: .65rem; }
+.feedback-actions button { margin-right: .35rem; }
+.feedback-actions p:not(:empty) { margin-top: .45rem; }
+#chat-results:not(:empty) { margin-top: 1.25rem; }
+#ranking-change, .feedback-receipt:not(:empty) {
+  background: #edf5ed; border-left: .25rem solid #20553c; padding: .65rem .85rem;
+}

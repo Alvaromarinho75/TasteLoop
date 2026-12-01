@@ -70,8 +70,8 @@ separadamente do ranking; eventual modo live não será necessário para conclui
 | DemoSession | ID opaco gerado no servidor, persona copiada, expiração |
 | PreferenceProfile | sessão, preferências explícitas, pesos derivados, versão |
 | SimulatedOrder | sessão, offer_id, instante, status; sempre identificado como simulado |
-| Recommendation | sessão, contexto, lista completa exibida e posições, policy_version, catalog_version |
-| FeedbackEvent | event_id idempotente, recommendation_id, offer_id, tipo, valor, instante do servidor |
+| RecommendationExposure | sessão, contexto, origem, listas e posições entregues, versões de catálogo, perfil, fixture e políticas |
+| FeedbackEvent | event_id por sessão, exposure_id, coluna A/B, offer_id, tipo, peso aplicado, versão do perfil e instante do servidor |
 | ModelRun | trace_id, modelo solicitado e retornado, prompt_version, consumo, duração, estado |
 
 Dinheiro em centavos inteiros. Timestamps em UTC; exibição na região de demonstração. Histórico e preferências por sessão. Selecionar uma persona copia os dados fictícios para o espaço da própria sessão; não dá acesso a sessões de outros visitantes.
@@ -109,9 +109,9 @@ O LLM retorna status, pedido de esclarecimento e IDs de ofertas. O servidor pres
 
 Implementados na Fase 2: GET/POST/DELETE /api/session e GET /health.
 POST /api/recommendations concluído na T5 da Fase 3.
-GET / serve o formulário local da T6. As consultas reutilizam as APIs da T5
-e da Fase 2, com os mesmos controles de sessão e origem.
-As demais rotas da tabela são contratos planejados para fases posteriores.
+GET / serve o formulário e a conversa offline. A Fase 5 entrega
+`POST /api/feedback` com os mesmos controles de sessão, origem e cota.
+`POST /api/simulated-orders` e `GET /api/traces/{id}` permanecem previstos.
 
 | Rota | Comportamento |
 | --- | --- |
@@ -129,9 +129,36 @@ Cookies HttpOnly e SameSite; Secure na implantação HTTPS. Proteção CSRF para
 
 ## Feedback
 
-Registrar exposição antes de aceitar interação; relacionar sessão, lista exibida, posição e versão. Pesos iniciais: clique +0.1, escolha simulada concluída +0.8, gostei +1, não gostei -1. Limitar repetições por oferta/dia para evitar que eventos repetidos dominem o perfil. Preferência explícita obrigatória prevalece sobre inferência. Ausência de clique e cancelamento não são sinais negativos automáticos. Esses pesos são hipóteses a avaliar e podem mudar com decisão registrada.
+O servidor registra a projeção de uma resposta com recomendações antes de
+enviá-la e retorna `X-TasteLoop-Exposure`. A projeção contém exatamente as
+ofertas e posições entregues para exibição. Um envio bem-sucedido no servidor
+é uma exposição servida. O registro pode existir se a conexão for interrompida
+ou se a aba descartar uma resposta atrasada. A Fase 5 não mede visualização
+real. A coluna é a política solicitada. A mesma oferta em A e B é endereçada
+por duas chaves diferentes dentro da exposição. C registra a origem
+conversacional e usa a coluna B, inclusive no fallback.
 
-Atualização do perfil ocorre após evento válido. Treinar/reavaliar um modelo é outra operação, offline e versionada; o LLM não é retreinado a cada clique.
+`POST /api/feedback` recebe `event_id`, `exposure_id`, `offer_id`,
+`policy` e `kind`. Os tipos são `click` (+0,1), `simulated_choice` (+0,8),
+`like` (+1) e `dislike` (−1). A escolha é fictícia e não cria um pedido.
+O servidor atribui o instante e permite um efeito por sessão, oferta, tipo e
+dia UTC, mesmo com novas exposições ou outra coluna. A tentativa excedente
+é registrada com peso zero e versão preservada. Reenviar o mesmo ID e conteúdo
+retorna o recibo original. Reusar o ID com conteúdo diferente retorna 409.
+Alvo ausente ou de outra sessão retorna 404. A exclusão da sessão apaga suas
+exposições e eventos.
+
+Evento e atualização do perfil são atômicos. O peso se soma a cada categoria
+do restaurante fictício. Preferências explícitas e filtros obrigatórios
+continuam independentes dos pesos derivados. B usa a afinidade anterior mais
+metade do peso médio das categorias da candidata, limitada a [0,1]. Com
+feedback reconhecido e nenhuma categoria explícita reconhecida, a afinidade
+de partida é 0,5. O sinal altera só B (ou C com B) e a política identifica
+o uso do feedback como `categories-feedback-b-v2`. A mantém popularidade,
+elegibilidade permanece idêntica e a novidade continua zero. Em C, o
+próximo turno de uma conversa aberta durante a versão anterior requer
+reinício com o perfil atualizado. Ausência de clique e cancelamento não
+geram sinais. A avaliação de qualidade fica para a Fase 6.
 
 ## Execução e hospedagem decididas
 

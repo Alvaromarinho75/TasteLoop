@@ -7,6 +7,7 @@ from sqlalchemy import (
     Column,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     MetaData,
     Table,
@@ -18,7 +19,7 @@ from sqlalchemy import (
 
 from tasteloop.database import Database
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 metadata = MetaData()
 schema_version = Table(
     "schema_version",
@@ -161,13 +162,80 @@ profiles = Table(
     integer_check("version", 1),
 )
 
+V2_TABLES = frozenset(metadata.tables)
+exposures = Table(
+    "recommendation_exposures",
+    metadata,
+    Column("id", Text, primary_key=True, nullable=False),
+    Column("session_id", Text, nullable=False),
+    Column("snapshot_id", Text, nullable=False),
+    Column("source", Text, nullable=False),
+    Column("shown_at", Text, nullable=False),
+    Column("context", JSON, nullable=False),
+    UniqueConstraint("id", "session_id"),
+    UniqueConstraint("id", "snapshot_id"),
+    ForeignKeyConstraint(
+        ["session_id", "snapshot_id"],
+        ["demo_sessions.id", "demo_sessions.snapshot_id"],
+        ondelete="CASCADE",
+    ),
+    CheckConstraint("source IN ('form', 'conversation')"),
+)
+exposed_offers = Table(
+    "exposed_offers",
+    metadata,
+    Column("exposure_id", Text, primary_key=True, nullable=False),
+    Column("policy", Text, primary_key=True, nullable=False),
+    Column("offer_id", Text, primary_key=True, nullable=False),
+    Column("snapshot_id", Text, nullable=False),
+    Column("position", Integer, nullable=False),
+    UniqueConstraint("exposure_id", "policy", "position"),
+    ForeignKeyConstraint(
+        ["exposure_id", "snapshot_id"],
+        ["recommendation_exposures.id", "recommendation_exposures.snapshot_id"],
+        ondelete="CASCADE",
+    ),
+    ForeignKeyConstraint(["snapshot_id", "offer_id"], ["offers.snapshot_id", "offers.id"]),
+    CheckConstraint("policy IN ('A', 'B')"),
+    integer_check("position", 1),
+    CheckConstraint("position <= 3"),
+)
+feedback_events = Table(
+    "feedback_events",
+    metadata,
+    Column("session_id", Text, primary_key=True, nullable=False),
+    Column("event_id", Text, primary_key=True, nullable=False),
+    Column("exposure_id", Text, nullable=False),
+    Column("policy", Text, nullable=False),
+    Column("offer_id", Text, nullable=False),
+    Column("kind", Text, nullable=False),
+    Column("occurred_at", Text, nullable=False),
+    Column("points", Integer, nullable=False),
+    Column("profile_version", Integer, nullable=False),
+    ForeignKeyConstraint(
+        ["exposure_id", "session_id"],
+        ["recommendation_exposures.id", "recommendation_exposures.session_id"],
+        ondelete="CASCADE",
+    ),
+    ForeignKeyConstraint(
+        ["exposure_id", "policy", "offer_id"],
+        ["exposed_offers.exposure_id", "exposed_offers.policy", "exposed_offers.offer_id"],
+        ondelete="CASCADE",
+    ),
+    CheckConstraint("kind IN ('click', 'simulated_choice', 'like', 'dislike')"),
+    CheckConstraint("points IN (-10, 0, 1, 8, 10)"),
+    integer_check("profile_version", 1),
+    Index("feedback_daily", "session_id", "offer_id", "kind", "occurred_at"),
+)
+V3_ADDITIONS = (exposures, exposed_offers, feedback_events)
+
 
 class SchemaMismatch(ValueError):
     """Schema requires an explicit migration, never an automatic reset."""
 
 
 def _require_version(connection, version):
-    expected = V1_TABLES if version == 1 else set(metadata.tables)
+    expected = {1: V1_TABLES, 2: V2_TABLES, 3: set(metadata.tables)}[version]
     if set(inspect(connection).get_table_names()) != expected:
         raise SchemaMismatch(
             "catalog schema missing or incompatible; initialize or migrate explicitly"
@@ -191,14 +259,20 @@ def initialize_schema(database: Database) -> None:
 
 
 def migrate_schema(database: Database) -> None:
-    """Explicit, atomic v1 -> v2 migration; never reset or silently adopt a schema."""
+    """Explicit, atomic v1/v2 to current migration."""
     with database.engine.begin() as connection:
-        if set(inspect(connection).get_table_names()) == set(metadata.tables):
+        tables = set(inspect(connection).get_table_names())
+        if tables == set(metadata.tables):
             require_schema(connection)
             return
-        _require_version(connection, 1)
-        sessions.create(connection)
-        profiles.create(connection)
+        if tables == V1_TABLES:
+            _require_version(connection, 1)
+            sessions.create(connection)
+            profiles.create(connection)
+        else:
+            _require_version(connection, 2)
+        for table in V3_ADDITIONS:
+            table.create(connection)
         connection.execute(
             schema_version.update().where(schema_version.c.id == 1).values(version=SCHEMA_VERSION)
         )

@@ -37,6 +37,7 @@ class EffectiveContext(Preferences):
     catalog_version: str
     reference_at: UTCDateTime
     profile_version: Annotated[int, Field(strict=True, gt=0, le=MAX_CENTS)]
+    derived_weights: dict[str, float] = Field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,7 @@ def eligible_catalog(
         catalog_version=catalog.catalog_version,
         reference_at=catalog.reference_at,
         profile_version=profile.version,
+        derived_weights=profile.derived_weights,
     )
     # Validate integrity before filtering, including non-selected records.
     for offer in catalog.offers:

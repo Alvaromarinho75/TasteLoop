@@ -303,8 +303,12 @@ def test_bad_clock_cannot_create_partial_session(setup, instant):
 
 
 def make_v1(database):
-    # Catalog DDL is unchanged from v1. Remove only the new, empty v2 tables.
+    # Catalog DDL is unchanged from v1. Remove the empty later tables.
+    from tasteloop.catalog_schema import V3_ADDITIONS
+
     with database.engine.begin() as connection:
+        for table in reversed(V3_ADDITIONS):
+            table.drop(connection)
         profiles.drop(connection)
         sessions.drop(connection)
         connection.execute(schema_version.update().values(version=1))
@@ -358,7 +362,7 @@ def test_explicit_migration_preserves_existing_snapshots(setup):
     )
     with database.engine.connect() as connection:
         require_schema(connection)
-        assert connection.execute(select(schema_version.c.version)).scalar_one() == 2
+        assert connection.execute(select(schema_version.c.version)).scalar_one() == 3
         assert set(connection.execute(select(sessions.c.id)).scalars()) == {
             a.session.id,
             b.session.id,

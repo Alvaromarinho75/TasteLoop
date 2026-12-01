@@ -178,7 +178,7 @@ def test_duplicate_unknown_preferences_do_not_change_vectors():
             catalog,
             profile(
                 preferred_categories=("italiana", "italiana", "desconhecida"),
-                derived_weights={"japonesa": 10000.0},
+                derived_weights={"desconhecida": 10000.0},
             ),
         )
     )

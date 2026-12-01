@@ -6,6 +6,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi.testclient import TestClient
 
 from tasteloop.catalog_schema import (
+    V3_ADDITIONS,
     initialize_schema,
     migrate_schema,
     profiles,
@@ -53,6 +54,8 @@ def test_migrated_catalog_and_private_state_survive_http_restart(tmp_path, monke
     # The unchanged catalog tables form the v1 fixture used by migration tests.
     # Historical v1 DDL is also checked independently in the T6 audit probe.
     with db.engine.begin() as connection:
+        for table in reversed(V3_ADDITIONS):
+            table.drop(connection)
         profiles.drop(connection)
         sessions.drop(connection)
         connection.execute(schema_version.update().values(version=1))

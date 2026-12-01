@@ -2,15 +2,17 @@
 
 ## Leitura em 30 segundos
 
-O início do README final terá problema, GIF/vídeo curto, três capacidades verificadas, link para demo e instrução de execução. Somente capacidades concluídas. Depois: arquitetura, resultados, uso de IA e limites. Português na página principal e versão inglesa equivalente.
-
-Proposta de mensagem: “Construí um agente que traduz preferências em recomendações válidas e mensurei qualidade, custo e falhas. Separei o que o modelo interpreta do que o sistema precisa garantir.” Ajustar os verbos ao que tiver sido implementado.
+O [README](../README.md) apresenta o fluxo da demo local com conversa em
+português, comparação A/B e feedback. O [relato de desenvolvimento](../AI_WORKFLOW.md)
+liga três decisões do autor às mudanças do Codex, aos achados do revisor e
+aos testes. O [protocolo de avaliação](10-evaluation-protocol.md) está congelado
+como `tasteloop-6a-v1`. A primeira medição pertence ao 6B.
 
 ## Artefatos a produzir durante o trabalho
 
 | Artefato | Conteúdo obrigatório |
 | --- | --- |
-| AI_WORKFLOW.md | Plataforma Codex, papéis realmente usados, tarefas delegadas, revisão do autor e exemplo real de correção |
+| [AI_WORKFLOW.md](../AI_WORKFLOW.md) | Plataforma Codex, papéis realmente usados, tarefas delegadas, revisão do autor e exemplo real de correção |
 | ADRs em docs/decisions/ | Contexto, alternativas, decisão, consequência e verificação; criar ao ocorrer decisão relevante |
 | DATA_CARD.md | Fonte, licença, checksum, campos, sintético versus histórico, faltantes e splits |
 | EVALUATION.md | Condições A/B/C, comandos, métricas, versões, exemplos de erro e limitações |
@@ -31,7 +33,7 @@ Não criar resultados fictícios para preencher documentos. Cada tabela de resul
 
 Gravar somente após as etapas funcionarem; “reprodução” e “pedido simulado” ficam
 visíveis. Sob a restrição de R$ 0 de 5/11/2026, vídeo/demo devem funcionar sem API
-paga, créditos ou trials. Futuro modo conversacional offline é obrigatório e deve
+paga, créditos ou trials. O modo conversacional offline da demo usa regras determinísticas e deve
 mostrar suas limitações, sem alegar geração real por LLM. Live só pode aparecer
 após autorização explícita específica; não é necessário para concluir a entrega.
 

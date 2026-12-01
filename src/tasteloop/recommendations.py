@@ -20,7 +20,7 @@ from tasteloop.personalization import bind_categories, rank_personalized
 from tasteloop.popularity import PopularityRanking, rank_popularity, select_display
 from tasteloop.popularity_fixture import Digest, load_popularity
 from tasteloop.pricing import total_cents
-from tasteloop.sessions import Preferences, SessionStore
+from tasteloop.sessions import PreferenceProfile, Preferences, SessionStore
 
 Nonnegative = Annotated[int, Field(strict=True, ge=0)]
 Positive = Annotated[int, Field(strict=True, gt=0)]
@@ -226,9 +226,17 @@ class RecommendationService:
     def __init__(self, store: SessionStore, popularity: PopularityFiles):
         self.store, self.popularity = store, popularity
 
-    def recommend(self, token: str, request: RecommendationRequest) -> RecommendationResponse:
+    def recommend(
+        self,
+        token: str,
+        request: RecommendationRequest,
+        *,
+        expected_view: tuple[Catalog, PreferenceProfile] | None = None,
+    ) -> RecommendationResponse:
         request = RecommendationRequest.model_validate(request.model_dump(mode="python"))
         catalog, profile = self.store.read_catalog_profile(token)
+        if expected_view is not None and (catalog, profile) != expected_view:
+            raise ValueError("recommendation data changed before ranking")
         if request.area_id is not None and request.area_id not in {a.id for a in catalog.areas}:
             raise InvalidRecommendation("unknown area")
         constraints = Constraints.model_validate(request.model_dump(exclude={"policy"}))

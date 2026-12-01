@@ -6,7 +6,7 @@ Configurações preparadas para projeto local confiável. Sintaxe pode ser verif
 
 | Papel | Modelo | Esforço | Responsabilidade |
 | --- | --- | --- | --- |
-| Coordenador principal | gpt-6.1-sol | medium | Escopo, integração, decisões e fechamento |
+| Coordenador principal | gpt-6.2-sol (seleção na sessão) | medium | Implementação do bloco, integração, decisões e fechamento |
 | researcher | gpt-6-luna | high | Documentação e exploração delimitada, com fontes |
 | builder | gpt-6.1-sol | medium | Implementação de uma fatia e testes pertinentes |
 | evaluator | gpt-6.1-sol | high | Dados, protocolo, métricas e falhas dos verificadores |
@@ -28,12 +28,19 @@ As configurações seguem o manual oficial consultado em 4/11/2026. Agentes herd
 
 1. Abrir a pasta TasteLoop como projeto no Codex; revisar e confiar no próprio projeto quando o cliente solicitar.
 2. Começar uma sessão no projeto para conferir modelo, esforço e agentes carregados. Se o cliente não reconhecer o limite ou os agentes, conferir versão e documentação; não enfraquecer controles para compensar.
-3. Pedir uma fatia por vez: objetivo, arquivos permitidos, critérios de aceite e comandos de validação.
+3. Autorizar um bloco por resultado demonstrável. Incluir implementação, testes, revisão e correções do mesmo escopo. Usar o quadro atual de PLANS.md e carregar o protocolo e o código afetado sob demanda.
 4. Acionar papéis por pedido explícito. Exemplo: “Use researcher para confirmar o contrato da biblioteca e evaluator para revisar o protocolo. Ambos sem editar. Aguarde os dois e consolide as decisões.”
 5. Manter um escritor por vez. Reviewer recebe diff, critérios e código diretamente, sem depender apenas do resumo do builder. Apenas o coordenador integra e faz commits.
 6. Atualizar PLANS.md em mudança de fase, falha relevante ou decisão. Não reescrever o plano a cada edição pequena.
 
-Se a CLI estiver instalada, uma alternativa de seleção é `codex -C . -m gpt-6.1-sol -c model_reasoning_effort=medium`. O app continua sendo a plataforma principal. Não abrir um novo chat para cada arquivo; usar marcos e resumos curtos quando o contexto perder foco.
+Para o piloto 4A/4B, selecionar GPT-6.2 Sol com esforço médio no chat do projeto.
+Os TOML do projeto e do builder ainda declaram 6.1 Sol. A seleção na sessão vale
+para o escritor principal. Se a CLI estiver instalada, uma alternativa é
+`codex -C . -m gpt-6.2-sol -c model_reasoning_effort=medium`.
+O escritor roda as verificações do bloco. O reviewer recebe critérios e diff,
+incluindo arquivos novos, e o escritor trata os achados na mesma autorização.
+Usar evaluator para uma questão concreta de avaliação e researcher para uma
+dúvida documental delimitada. A automação local está no [README](../README.md).
 
 ## Plugins: verificação do guia recebido
 

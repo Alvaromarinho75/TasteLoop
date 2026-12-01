@@ -1,44 +1,41 @@
 # TasteLoop
 
-**Recomendações de refeições com contexto, evidências e feedback.**
+TasteLoop recomenda refeições de um catálogo fictício respeitando área, prazo,
+orçamento com frete e exigência vegetariana. O formulário compara popularidade
+(A) com personalização por perfil (B). A conversa em português (C) pede
+esclarecimentos e reutiliza o recomendador de B. O feedback pode mudar a
+próxima lista personalizada da sessão.
 
-**Orçamento adicional: R$ 0** para desenvolver, testar, demonstrar e operar.
-O fluxo obrigatório não depende de APIs pagas, créditos promocionais, trials ou
-contratação de serviços. OpenAI pago fica desabilitado por padrão; qualquer
-exceção exige autorização explícita. A futura interface conversacional terá
-modo offline gratuito, identificado com suas limitações frente a geração real
-por LLM; esse modo ainda não foi implementado. A T5 atual não faz chamadas LLM.
+Álvaro Marinho definiu o escopo e os critérios de aceite. O Codex implementou
+e testou os blocos, com revisão independente por um subagente em modo somente
+leitura. A conversa da demo funciona offline por regras determinísticas, sem
+geração por LLM ou chamadas a APIs de IA. O orçamento adicional é **R$ 0**.
 
-Projeto de portfólio com Fase 2 concluída e aprovada: catálogo sintético persistido
-em SQLite, regras monetárias/cotações, sessões, perfis e API HTTP com isolamento,
-cookies, Origin e CSRF. Auditoria integrada, correção P2 e parecer independente
-registrados no [relatório T6](reports/phase-2-integration-audit.md).
-Planejamento da Fase 3 aprovado; T1 documental aprovada e encerrada conforme o
-[protocolo v1](docs/08-phase-3-protocol.md). T2 de elegibilidade comum aprovada e
-encerrada após correção P3, conforme [evidências](reports/phase-3-eligibility.md).
-T3 de referência A por popularidade artificial aprovada e encerrada após P3:
-[origem, reprodução e evidências](reports/phase-3-popularity.md).
-T4 de personalização B aprovada e encerrada após correção dos dois P3:
-[score heurístico, comparação controlada e evidências](reports/phase-3-personalization.md).
-T5 de API protegida de recomendações encerrada após revisão e correção dos P3.
-[contrato, configuração e evidências](reports/phase-3-recommendation-http.md).
-Formulário local A/B aprovado e concluído na T6. Os experimentos continuam planejados.
-T7 e conclusão técnica da Fase 3 oficialmente aprovadas.
-[Auditoria integrada, rastreabilidade e limites](reports/phase-3-integration-audit.md).
-A Fase 4 permanece não iniciada.
-Não há métricas de produto obtidas nesta etapa.
+**[Como desenvolvemos o TasteLoop com o Codex](AI_WORKFLOW.md)** reúne casos
+com a decisão do autor, a implementação, o achado de revisão e a evidência.
 
-> “Quero jantar por até R$ 40, incluindo a entrega. Prefiro algo vegetariano, em até 35 minutos, e quero variar.”
+## Experimente a demo
 
-TasteLoop combinará um agente conversacional com um recomendador testável e regras de back-end. As sugestões terão preço total e razões verificáveis. O feedback permitirá ajustar a personalização e comparar versões.
+Use o [catálogo sintético da seed 42](#reproduzir-o-catálogo-sintético) e inicie
+o servidor conforme o [ambiente de desenvolvimento](#ambiente-de-desenvolvimento).
+Abra `http://127.0.0.1:8000/` e inicie uma sessão com **Rapidez fictícia**.
 
-## O que este projeto pretende demonstrar
+1. Em **Conversa offline por regras**, envie “Até 30, no Norte”. Ao pedido
+   de esclarecimento entre orçamento e prazo, responda “30 min”. O resultado
+   usa Norte, prazo de 30 minutos e o teto de R$ 50 do perfil.
+2. Volte ao formulário A/B. Selecione **Norte**, prazo **30** e
+   **Comparar A e B**, com orçamento em branco, e clique em **Consultar ofertas**.
+   A coluna B repete as três ofertas da conversa na mesma ordem.
+3. Clique em **Gostei** na oferta marcada **B · 3º lugar** (`offer-051`).
+   O recibo identifica a ação e a oferta. Use **Consultar novamente** no próprio
+   recibo. A mensagem acima das listas informa que a oferta passou do terceiro
+   para o segundo lugar em B. A regra soma um ponto ao peso da cozinha brasileira
+   no perfil, e a ordem de A permanece a mesma.
 
-- Transformar uma necessidade em contratos e critérios de aceite.
-- Integrar catálogo, preferências, histórico e eventos com acesso delimitado.
-- Diferenciar interpretação por LLM, ranking e validação determinística.
-- Comparar soluções com os mesmos dados e registrar custo, erros e limitações.
-- Trabalhar com Codex e agentes especializados, mantendo revisão humana e autoria das decisões.
+A paridade e o efeito do feedback foram verificados com testes de serviço e HTTP.
+A validação no Firefox real segue pendente. O protocolo `tasteloop-6a-v1`
+orientou a primeira medição do ranking na UCI e da conversa offline.
+**[Resultados e reprodução do 6B](reports/phase-6-evaluation.md)** · [Protocolo congelado](docs/10-evaluation-protocol.md)
 
 ## Planta de engenharia
 
@@ -82,7 +79,34 @@ Se uv não estiver no PATH desta sessão, use o executável instalado, por exemp
 `& "$env:LOCALAPPDATA/Microsoft/WinGet/Links/uv.exe"`, no lugar de `uv`.
 O primeiro sync requer acesso ao PyPI. `.venv/` e o cache privado não são versionados.
 
-Após instalar, as verificações são offline e não exigem chave OpenAI:
+### Verificar um bloco de desenvolvimento
+
+Na raiz do checkout, o mesmo comando serve ao desenvolvedor e ao Codex. O modo
+`quick` exige pelo menos um arquivo ou ID de teste. O modo `full` roda Ruff,
+formatação, validação do planejamento, diferenças Git e a suíte habitual.
+
+```powershell
+python scripts/check.py quick tests/test_conversation_intent.py
+python scripts/check.py full
+```
+
+Para um bloco de interface, use a suíte completa com o Firefox instalado e a
+checagem de sintaxe dos arquivos JS locais (requer Node no PATH).
+
+```powershell
+$env:TASTELOOP_TEST_FIREFOX = 'C:\Program Files\Mozilla Firefox\firefox.exe'
+python scripts/check.py ui
+```
+
+O verificador usa uv com lock e cache privado offline, cria temporários próprios
+por execução e limita as operações de rede do Python de testes a loopback.
+`full` deixa o teste opcional de navegador desativado. Saída 0 indica aprovação
+do modo escolhido, 1 indica falha de uma verificação e 2 indica erro de uso ou
+pré-requisito indisponível. Se o asyncio travar na sondagem do Windows, o modo
+completo termina como bloqueado. Rode o mesmo comando em um PowerShell local
+com loopback disponível para obter o resultado pendente.
+
+Para diagnosticar etapas individualmente:
 
 ```powershell
 uv sync --locked --offline
@@ -110,9 +134,19 @@ não use o segredo fixo dos testes e não gere outro a cada inicialização.
 Configuração ausente/inválida, arquivo ausente ou schema incompatível bloqueiam
 startup: o servidor não cria/migra o banco nem inventa uma origem ou segredo.
 
-`GET /health` retorna `{"status":"ok"}`. O serviço usa o banco e expõe os endpoints
-de sessão da Fase 2 e POST /api/recommendations da Fase 3/T5.
-A interface mínima é servida em `/` na T6. O agente permanece planejado.
+`GET /health` retorna `{"status":"ok"}`. O serviço expõe os endpoints de
+sessão, `POST /api/recommendations`, `POST /api/conversations` e
+`POST /api/feedback`. Siga o [roteiro da demo](#experimente-a-demo) após iniciar
+o servidor. **Reiniciar conversa** limpa a conversa e mantém a sessão do
+formulário. Após aplicar feedback, reinicie a conversa aberta para usar a
+nova versão do perfil. Se o envio do feedback falhar, tente o mesmo botão
+para reutilizar o ID do evento.
+
+Bancos existentes no schema v1 ou v2 precisam de migração explícita.
+Pare o servidor, preserve uma cópia do SQLite e execute
+`uv run --locked --offline python -m tasteloop.catalog_store migrate` com
+`TASTELOOP_DB_PATH` apontando para esse banco. O schema v3 adiciona as
+tabelas de exposição e feedback. Bancos novos já começam no v3.
 Os testes HTTP da API usam cliente ASGI e bloqueiam conexões externas durante
 a inicialização e as requisições. Conexões de
 loopback são permitidas para o funcionamento interno do asyncio no Windows.
@@ -230,19 +264,20 @@ conteúdo divergente com essa identidade é rejeitado, sem sobrescrita. Para uma
 mudança intencional, gere outro snapshot com metadados distintos e revisão explícita.
 `--catalog` é obrigatório para `import` e rejeitado por `init`.
 
-Schema v2 é criado somente em banco sem tabelas. A inicialização repetida valida
+Schema v3 é criado somente em banco sem tabelas. A inicialização repetida valida
 a versão; banco não versionado com tabelas, incompleto ou de outra versão exige
 migração explícita. Não há migração/reset automático. Todas as operações do catálogo
 verificam a versão. Comandos de manutenção devem ser executados sequencialmente;
 não há retries automáticos para contenção de importações concorrentes.
-Para banco v1 da T2/T3, feche os consumidores e execute explicitamente:
+Para banco v1 ou v2, feche os consumidores e execute explicitamente:
 
 ```powershell
 uv run --locked --offline python -m tasteloop.catalog_store migrate
 ```
 
-A migração v1 -> v2 adiciona sessões/perfis e atualiza a versão na mesma
-transação, preservando o catálogo. `init` e operações normais não migram bancos.
+A migração para v3 adiciona exposição e feedback, preservando catálogo, sessões
+e perfis. Quando parte do v1, também cria as tabelas de sessão e perfil na
+mesma transação. `init` e operações normais não migram bancos.
 O comando não cria arquivo ausente e rejeita versões/layouts desconhecidos.
 
 T1, T2 e T3 aprovadas. Regras da T3 em `tasteloop.pricing`:

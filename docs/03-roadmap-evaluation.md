@@ -10,8 +10,11 @@ encerrada após dois P3, sem formulário; [evidências T4](../reports/phase-3-pe
 T5 de API protegida encerrada após dois P3. Formulário mínimo da T6 aprovado e concluído.
 T7 e conclusão técnica da Fase 3 aprovadas em 18/11/2026.
 [Auditoria, evidências e limites](../reports/phase-3-integration-audit.md).
-A Fase 4 permanece não iniciada.
+O protocolo da Fase 4 está aprovado e o interpretador T2 está disponível localmente.
+Os próximos blocos e seus critérios estão no [plano de execução](../PLANS.md).
 [Evidências T5](../reports/phase-3-recommendation-http.md).
+As regras executáveis da primeira avaliação estão congeladas no
+[protocolo 6A v1](10-evaluation-protocol.md). Use-o para o 6B.
 Evidências no [relatório T3](../reports/phase-3-popularity.md). As horas
 abaixo continuam estimativas de planejamento, não esforço medido.
 
@@ -48,8 +51,8 @@ Na comparação pareada da Fase 3, A/B recebem exatamente o mesmo contexto efeti
 e os mesmos candidatos elegíveis. Scores são heurísticos, não probabilidades;
 novidade permanece zero, sem redistribuição de peso. O ranking interno completo
 é separado da projeção por restaurante e das até três ofertas exibidas. Avaliação
-futura @5 não pode consumir apenas esse corte; unidade e projeção do benchmark
-serão congeladas no protocolo da Fase 6, sem implementar avaliação agora.
+@5 do benchmark usa o ranking completo em nível de restaurante conforme o
+[protocolo 6A v1](10-evaluation-protocol.md).
 
 ## Dados offline
 

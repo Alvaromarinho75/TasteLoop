@@ -1,5 +1,192 @@
 # Plano de execução
 
+## Fase 7 — demo ajustada, validação em navegador pendente
+
+Em 01/12/2026, o roteiro original foi tentado primeiro no Firefox 161.0
+instalado no Windows. O primeiro erro foi `ConnectionResetError:
+[WinError 10054]` ao ler a abertura do Marionette. Em novas tentativas,
+a conexão também caiu na criação da sessão WebDriver, antes de navegar
+até a demo. O teste complementar em Chrome 158.0.8127.88 também parou na
+inicialização, com falha no processo Crashpad. O loopback do servidor
+e da suíte Python funcionou.
+
+**Ajustes.** Ao iniciar uma sessão pelo teclado, o foco começa no botão
+da conversa. Depois do esclarecimento, volta à mensagem. Ao recomendar,
+segue para o título do resultado, antes das razões e ações das ofertas.
+Cada oferta indica lista e posição, inclusive quando A e B ficam uma
+abaixo da outra. O recibo de feedback mostra ação e oferta e dá acesso
+a **Consultar novamente**. Sob o mesmo snapshot, referência e filtros,
+a nova lista B informa a posição anterior e a atual da oferta.
+
+**Verificação.** `python scripts/check.py ui`, com Firefox configurado,
+passou Ruff, formatação, plano, whitespace e JavaScript. Pytest teve
+545 aprovados e quatro erros de preparação no Firefox. Os corpos dos
+quatro testes de navegador não executaram. A cobertura acrescentada
+prevê teclado, paridade no perfil Rapidez fictícia, reinício sem perda
+da sessão, feedback em uma sessão nova e orçamento inteiro de 64 bits.
+As janelas foram configuradas para 1280 × 900 e 390 × 844 no Firefox
+desktop (simulação de largura de celular, sem aparelho físico).
+Nenhuma das dimensões foi atingida no ensaio.
+
+A revisão independente verificou o fluxo por leitura e reproduziu no
+Node duas regressões introduzidas pelos ajustes. A serialização de
+contexto passou a preservar valores inteiros grandes e cada botão
+de reconsulta passou a seguir sua própria oferta. O revisor reconferiu
+as duas correções. A sondagem complementar em Node com DOM simulado
+verificou centavos, foco lógico do recibo, vínculo por oferta, filtros
+e descarte após invalidação. A paridade e o feedback também têm
+evidência na suíte de serviço e HTTP.
+
+Para liberar a gravação da Fase 8, falta percorrer no Firefox o
+[roteiro da demo](README.md#experimente-a-demo) em desktop e em largura
+de celular, incluindo navegação por teclado. O protocolo e os cenários
+congelados mantiveram os SHA-256 do 6A. Trabalho local, R$ 0 adicionais.
+
+## Fase 6B — primeira medição em 01/12/2026
+
+Os dois experimentos de `tasteloop-6a-v1` foram executados e revisados.
+Na UCI, B ampliou a cobertura de 12 para 69 restaurantes (de 130) e
+ficou abaixo de A em NDCG@5, Recall@5 e diversidade por lista. Nos
+cenários reservados da conversa offline, foram 19/19 casos aplicáveis,
+25/25 turnos, 14/14 paridades, zero ocorrências inseguras e um caso
+fora do escopo offline. O ZIP oficial e as primeiras saídas foram
+preservados fora do Git. O revisor recalculou A × B de forma independente
+e reproduziu a saída reservada de B × C. O modo quick teve 10 aprovados.
+O check oficial full passou com 545 aprovados e dois testes opcionais
+de Firefox pulados. A validação em Firefox segue pendente. R$ 0 adicionais.
+[Resultados, limitações e reprodução](reports/phase-6-evaluation.md)
+
+## Trabalho atual — blocos a partir de 30/11/2026
+
+Fases 1–3 aprovadas. A T1 da Fase 4 fixou o protocolo. A T2 foi integrada
+ao **4A** com seus 92 testes aprovados de novo. O 4A está implementado e
+revisado no checkout local, com a suíte completa bloqueada neste ambiente.
+O [repasse ao implementador](prompts/development/phase-4a.md) delimita o
+trabalho. O 4B está implementado e revisado no checkout local. A validação
+no Firefox real segue pendente por bloqueio de loopback no Windows.
+
+| Bloco | Entrega e critério para fechar |
+| --- | --- |
+| 4A | Conversa offline no serviço, com estado efêmero por sessão. Demonstrar esclarecimento em dois turnos e paridade com B. |
+| 4B | Integrar o serviço a HTTP, revogação e interface mínima. Verificar as duas ordens da corrida com exclusão da sessão e o fluxo em Firefox. |
+| 5 | Registrar exposição e feedback idempotente, mostrando o efeito reproduzível no perfil e na recomendação seguinte. Reavaliar a divisão se a migração exigir decisão de compatibilidade. |
+| 6A | Protocolo de avaliação v1 congelado antes da primeira medição. Verificadores e cenários reservados preparados. |
+| 6B | Executar os dois experimentos congelados e registrar resultados em relatório local. |
+| 7–8 | Primeiro validar a demo em desktop e celular. Depois fechar documentação, vídeo e reprodução pelo autor. |
+
+Nos blocos 4A e 4B, registrar no fechamento quantas intervenções do autor foram
+necessárias durante a execução, quantas rodadas de correção seguiram à revisão
+e quais critérios do bloco ficaram sem evidência. Usar as duas entregas para
+ajustar o tamanho da Fase 5.
+
+Evidência 4A em 30/11/2026. “Até 30, no Norte” pediu esclarecimento
+`budget_or_eta`, sem consulta a B. “30 min” manteve Norte e usou o orçamento
+de R$ 50 do perfil. A comparação com B direto teve 10 candidatos com a
+mesma ordem interna, projeção e fatos. Ofertas exibidas `offer-013`,
+`offer-033` e `offer-020`.
+
+O reviewer encontrou um P2 na janela entre a leitura final do perfil e a
+publicação. A coordenação no `SessionStore` compartilhado passou a ordenar
+a revalidação e a publicação com mutações de sessão. A regressão de
+concorrência e o retorno do reviewer confirmaram a correção. A purga de
+estado junto ao `DELETE` HTTP segue para o 4B.
+
+Indicadores do piloto 4A. Zero intervenções do autor durante a execução,
+uma rodada de correção após a revisão e um critério sem evidência neste
+ambiente, o pytest completo. A rodada dirigida final teve 105 aprovados.
+A rodada sem os cinco módulos com `TestClient` teve 414 aprovados e um
+Firefox opcional pulado, antes da última asserção dirigida de oferta única.
+`python scripts/check.py full` passou Ruff,
+formatação, plano e diff, mas a sondagem de loopback do asyncio impediu a
+etapa pytest no Windows. Reexecutar o mesmo comando no PowerShell normal
+com a barreira offline do script. R$ 0 adicionais.
+
+Evidência 4B em 30/11/2026. A API de conversa usa as proteções e a cota
+do formulário. A exclusão revoga a sessão e purga suas conversas e reservas
+sob a mesma coordenação da publicação. Os testes HTTP sincronizados
+verificaram ambas as ordens, incluindo o isolamento do segundo visitante.
+Com o perfil Rapidez fictícia, “Até 30, no Norte” pediu esclarecimento.
+“30 min” aplicou Norte, prazo de 30 minutos e orçamento de R$ 50, com
+10 candidatas e as ofertas `offer-005`, `offer-020` e `offer-051`, iguais
+ao B direto. O reinício devolveu 204 e preservou a sessão.
+
+O reviewer confirmou as correções de descarte de respostas atrasadas e de
+limpeza do histórico ao perder a referência. Entre abas cooperantes, o
+descarte depende de `BroadcastChannel` e de a notificação chegar antes do
+processamento da resposta antiga. O reviewer reproduziu essa ordem em Node,
+sem executar Firefox.
+
+Indicadores do piloto 4B. Zero intervenções do autor, uma rodada de
+correção após a revisão e dois critérios pendentes de evidência, o fluxo no
+Firefox real e a execução integral pelo comando de fechamento. O
+`check.py ui` passou Ruff, formatação, plano, diff e sintaxe JavaScript,
+mas o loopback impediu a etapa pytest. Em uma execução complementar com
+cliente ASGI em processo, loop de teste sem sockets e barreira offline,
+525 testes passaram e os dois testes Firefox ficaram pulados. A
+verificação pendente é `python scripts/check.py ui` no PowerShell normal
+com `TASTELOOP_TEST_FIREFOX` configurado para o executável instalado.
+R$ 0 adicionais. Feedback e perfil pertencem à Fase 5.
+
+## Evidência da Fase 5 — feedback no checkout local
+
+O schema v3 adiciona exposições, posições por coluna e eventos por sessão.
+A migração explícita preserva catálogo e dados privados do v2. O formulário
+e C entregam `X-TasteLoop-Exposure`; A/B distinguem posições por política
+solicitada. O servidor grava a oferta entregue para exibição, sem assumir
+que a pessoa a viu. O feedback aceita quatro tipos e preserva no recibo o
+efeito original nos reenvios. Um evento e a alteração do perfil são
+confirmados juntos, com cota de efeito por oferta, tipo e dia UTC.
+
+Demonstração com o perfil Rapidez fictícia em sessão nova, Norte e ETA 30.
+A ordem de A ficou `offer-047`, `offer-042`, `offer-051`. Um `like` na
+terceira oferta de B (`offer-051`) elevou o peso de cozinha brasileira de
+0 a +1 e a versão do perfil de 1 para 2. B passou de `offer-005`,
+`offer-020`, `offer-051` para `offer-005`, `offer-051`, `offer-022`.
+Reenvios concorrentes retornaram o mesmo recibo e deixaram um único evento
+e um único incremento de versão. A segunda sessão manteve perfil e listas.
+
+O reviewer reproduziu um P2 em que o turno expirado gravava exposição.
+A publicação agora valida a reserva e o prazo antes de gravar.
+A regressão em SQLite passou na revisão de retorno. Em C, um perfil
+alterado exige reiniciar a conversa; a elegibilidade continua comum a A,
+B e C.
+
+Verificação em 01/12/2026. Suíte complementar offline com transporte ASGI
+em processo e loop de teste sem sockets teve 535 aprovados e 2 pulados
+(os dois testes Firefox). Incluiu HTTP, migração v2 preenchida e reabertura,
+reenvio concorrente e falha transacional. O comando `check.py ui` passou
+Ruff, formatação, plano, diff e sintaxe JavaScript, mas a sondagem de loopback
+do Windows impediu a execução oficial de pytest e Firefox. A validação real
+do navegador segue pendente. R$ 0 adicionais.
+
+## Fase 6A — protocolo congelado em 01/12/2026
+
+A [versão `tasteloop-6a-v1`](docs/10-evaluation-protocol.md) fixa a origem,
+o split e os denominadores de A × B, e a visão autorizada e os oráculos de B × C.
+O [arquivo congelado](evals/conversation-v1.json) tem 20 cenários de
+desenvolvimento e 20 reservados, separados por família de formulação. A UCI
+e o conjunto reservado permanecem sem execução.
+
+O reviewer confirmou a ausência de vazamento direto para o treino
+e a igualdade de candidatos. Após correções, reconferiu a ingestão CSV,
+o oráculo independente de elegibilidade, a visão pré-turno para B e
+os denominadores e tempos de conclusão. Parecer final sem bloqueio.
+O 6B começa no roteiro de proveniência e comandos do protocolo. R$ 0 adicionais.
+
+Verificações do 6A. Dez testes dirigidos passaram com dados artificiais e
+cenários de desenvolvimento. A suíte complementar em processo teve
+545 aprovados e dois testes Firefox pulados. O `check.py full` passou
+Ruff, formatação, validação de documentos e diff. A sondagem de loopback
+do Windows bloqueou a etapa pytest desse comando. A evidência em Firefox
+permanece pendente das fases anteriores.
+
+SHA-256 do protocolo no congelamento
+`2fb009ba46d4fcf2f1d7cc6f5f2831291e0120c8272fb50d1ac92652856125a2`.
+SHA-256 dos cenários
+`13c15bf2af103ebbfa48aa6a7eb1ee8c944536e94a17d8100914f6bc415545d6`.
+
+## Histórico das fases
+
 Atualização: 18/11/2026. Fase 2 concluída e aprovada; T1 documental da Fase 3
 oficialmente aprovada e encerrada. T2 de elegibilidade aprovada e encerrada após P3;
 T3 de popularidade sintética aprovada e encerrada após P3; T4 de B aprovada e
@@ -46,11 +233,31 @@ anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu esc
 - Revisão independente em leitura favorável após esclarecer a ordenação
   entre revogação de sessão e publicação de turno, os casos de recuperação
   e a precisão de valores no navegador. Evidências desta T1 são documentais.
-- Encerramento documental aprovado. Branch e commit locais pendentes:
-  o ambiente bloqueou a criação de `.git/index.lock` na troca de branch.
-  As alterações foram preservadas no diretório de trabalho, sem staging.
-- T2 aguarda autorização. R$ 0 adicionais. Qualquer prova de LLM local
+- Encerramento documental publicado em `3a620b7847e0d627a4f3e242d93d47e7dd108208`,
+  na branch `codex/phase-4-protocol`. R$ 0 adicionais. Qualquer prova de LLM local
   depende de nova aprovação.
+
+## Fase 4 — T2: interpretação de um turno
+
+- Interpretador determinístico em `src/tasteloop/conversation_intent.py`
+  com edições explícitas, retorno à herança por `None` e pendências ordenadas.
+  Perguntas anteriores chegam como argumento da chamada, sem memória própria.
+  Pedidos recusados não retornam edições. Áreas ficam limitadas à gramática
+  da demonstração e sua disponibilidade no catálogo fica para a integração.
+- Revisão independente somente leitura com parecer favorável após ajustes
+  na exigência de unidade, nos valores inválidos com marcador reconhecível
+  e na normalização de separadores. T3 depende de autorização do autor.
+- Verificação local: 92 testes dirigidos aprovados. A suíte completa ficou
+  bloqueada no primeiro `TestClient`, na abertura do socket interno do
+  `asyncio` no Windows. A rodada sem os cinco módulos que usam `TestClient`
+  teve 401 aprovados e um teste opcional de Firefox pulado. Ruff, formatação,
+  validação documental e checagem de espaços no diff aprovados.
+- Condição da aprovação técnica cumprida em 19/11/2026. Na execução do
+  autor no PowerShell normal do Windows, a suíte completa com barreira de
+  rede limitada a loopback teve 494 aprovados em 170,44 s, incluindo os
+  cinco módulos com `TestClient`. O único teste pulado foi o Firefox
+  opcional, desativado nessa rodada.
+- R$ 0 adicionais.
 
 ## Fase 1 — tarefa 1
 

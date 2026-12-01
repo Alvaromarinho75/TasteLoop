@@ -10,7 +10,7 @@ Permanent additional-spend budget: R$ 0 for development, tests, demo and operati
 
 Use official documentation for version-sensitive APIs. Consult OpenAI Docs MCP for OpenAI questions when available; otherwise use official OpenAI documentation. Lock real dependency versions at installation.
 
-Prefer one bounded vertical slice per task. Read relevant files, implement, run meaningful checks, inspect the diff and report limitations. Do not add tests that merely restate implementation. Offline checks must not make paid API calls. Capture actual usage for explicitly launched live evaluations.
+Work in blocks with one demonstrable outcome. One block can span related tasks and includes implementation, checks, review and in-scope fixes under the same authorization. Use the current block at the top of PLANS.md. Read relevant files, inspect the diff including new files and report limitations. Do not add tests that merely restate implementation. Offline checks must not make paid API calls. Capture actual usage for explicitly launched live evaluations.
 
 Use custom roles only for bounded delegated work requested by the user or a task prompt. At most two subagents at a time and one writer at a time. Researcher/reviewer do not edit. Builder edits only assigned paths; evaluator edits tests/evals only when assigned. Coordinator integrates and commits. Instructions do not create isolated permission sandboxes.
 
@@ -18,4 +18,4 @@ Keep responses concise. Return changed paths, checks and actionable findings, no
 
 Do not publish, deploy publicly, install plugins, change global settings or spend API credit as part of merely preparing this blueprint. Follow the user's later authorization for implementation actions. Never commit credentials, raw personal datasets or private transcripts.
 
-Current checks: offline pytest, Ruff and `python scripts/validate_plan.py`; commands and private uv cache setup are in README.md. Use codex/ branches. Before committing, run `git diff --check` and the checks relevant to changed behavior.
+During development use `python scripts/check.py quick <test-path>`. At closure use `python scripts/check.py full` (or `ui` for browser blocks, see README.md). Use codex/ branches.

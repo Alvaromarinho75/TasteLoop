@@ -20,7 +20,10 @@ A T7 e a conclusão técnica da Fase 3 estão oficialmente aprovadas.
 [Auditoria integrada](reports/phase-3-integration-audit.md). O autor aprovou
 oficialmente a T1 documental da Fase 4 e o
 [protocolo da condição C](docs/09-phase-4-protocol.md) em 18/11/2026.
-A implementação da conversa permanece pendente.
+A conversa offline de vários turnos opera no checkout local. O bloco 4B
+conecta a camada de serviço ao HTTP e à interface de demonstração.
+A Fase 5 registra as ofertas entregues para exibição e aplica feedback
+idempotente aos pesos derivados usados por B e C.
 
 **Propósito:** demonstrar a construção de um produto de IA que transforma uma intenção em recomendações válidas, registra feedback e mede o que melhora, com custo e permissões controlados.
 
@@ -55,8 +58,9 @@ Desenvolvimento no Codex desktop; Git local e GitHub quando a publicação for a
 Candidatos do plano anterior para eventual experimento autorizado: `gpt-6-luna`,
 esforço `low`, e `gpt-6.1-sol`, esforço `medium`; não são requisitos de execução.
 O modo conversacional offline será identificado como determinístico/limitado,
-sem alegar geração ou qualidade equivalente a LLM. Esse modo ainda não foi
-implementado. Não haverá fallback automático para API ou modelo pago.
+sem alegar geração ou qualidade equivalente a LLM. A implementação local
+do 4A usa regras e o mesmo recomendador B. Não haverá fallback automático
+para API ou modelo pago.
 
 ## Documentos normativos
 

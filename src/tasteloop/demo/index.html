@@ -35,6 +35,7 @@
     <section id="recommendations" class="panel" aria-labelledby="query-title" hidden>
       <h2 id="query-title">Buscar recomendações</h2>
       <p id="profile"></p>
+      <button id="open-chat" type="button">Conversa offline por regras</button>
       <p id="instructions">Deixe área, orçamento e prazo em branco para usar o perfil. Mudanças valem só para esta consulta.</p>
       <form id="query-form" method="post" aria-describedby="instructions">
         <fieldset id="query-fields" disabled>
@@ -73,8 +74,25 @@
       </form>
     </section>
 
+    <section id="chat" class="panel" aria-labelledby="chat-title" hidden>
+      <h2 id="chat-title">Conversa offline por regras</h2>
+      <button id="open-form" type="button">Voltar ao formulário A/B</button>
+      <p id="chat-instructions">Descreva orçamento, prazo, área ou exigência vegetariana. Exemplo: “Até 30, no Norte”.</p>
+      <div id="chat-log" role="log" aria-label="Mensagens da conversa"></div>
+      <form id="chat-form" method="post" aria-describedby="chat-instructions">
+        <fieldset id="chat-fields" disabled>
+          <label for="chat-message">Sua mensagem</label>
+          <input id="chat-message" type="text" maxlength="500" required autocomplete="off">
+          <button type="submit">Enviar</button>
+          <button id="chat-reset" type="button" disabled>Reiniciar conversa</button>
+        </fieldset>
+      </form>
+      <div id="chat-results"></div>
+    </section>
+
     <section id="results" aria-labelledby="results-title" hidden>
       <h2 id="results-title" tabindex="-1">Resultados</h2>
+      <p id="ranking-change" hidden></p>
       <p id="applied"></p>
       <p>As contagens de popularidade são sintéticas. Os scores de B são heurísticos, sem interpretação probabilística.</p>
       <div id="policies" class="policies"></div>

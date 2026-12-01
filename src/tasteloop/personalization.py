@@ -1,8 +1,8 @@
-"""Heuristic B on common eligibility; no learning, IO, or new candidates."""
+"""Heuristic B on common eligibility, optionally using derived profile weights."""
 
 from dataclasses import dataclass
 from fractions import Fraction
-from math import sqrt
+from math import isfinite, sqrt
 from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -14,6 +14,7 @@ from tasteloop.popularity import PopularityRanking, RankedOffer, rank_popularity
 from tasteloop.popularity_fixture import BoundPopularity, Digest
 
 POLICY_VERSION = "categories-context-b-v1"
+FEEDBACK_POLICY_VERSION = "categories-feedback-b-v2"
 AFFINITY_WEIGHT = 0.70
 CONTEXT_WEIGHT = 0.20
 NOVELTY_WEIGHT = 0.10
@@ -71,12 +72,18 @@ class PersonalizedRanking(PopularityRanking):
 
 
 def _components(
-    candidate: EligibleOffer, context: EffectiveContext, preferred: frozenset[str]
+    candidate: EligibleOffer,
+    context: EffectiveContext,
+    preferred: frozenset[str],
+    derived: dict[str, float],
 ) -> ScoreComponents:
     categories = frozenset(candidate.restaurant.categories)
     matched = tuple(sorted(categories & preferred))
     # Dot product / product of norms for binary category vectors.
-    affinity = len(matched) / sqrt(len(categories) * len(preferred))
+    affinity = len(matched) / sqrt(len(categories) * len(preferred)) if preferred else 0.5
+    if derived:
+        signal = sum(derived.get(category, 0.0) for category in sorted(categories))
+        affinity = min(1.0, max(0.0, affinity + signal / (2 * len(categories))))
     # Exact ratios before conversion; money itself remains integer cents.
     if context.max_total_cents == 0:
         if candidate.total_cents != 0:
@@ -118,15 +125,21 @@ def rank_personalized(
     if any(not set(item.candidate.restaurant.categories) <= known for item in base.items):
         raise ValueError("candidate categories are missing from snapshot vocabulary")
     preferred = frozenset(eligible.context.preferred_categories) & known
+    derived = {
+        category: value
+        for category, value in eligible.context.derived_weights.items()
+        if category in known and value and isfinite(value)
+    }
+    version = FEEDBACK_POLICY_VERSION if derived else POLICY_VERSION
     metadata = dict(
         context=base.context,
         fixture_version=base.fixture_version,
         fixture_checksum=base.fixture_checksum,
-        usable_categories=tuple(sorted(preferred)),
+        usable_categories=tuple(sorted(preferred | derived.keys())),
     )
     if not base.items:
-        return PersonalizedRanking(**metadata, items=(), status="empty")
-    if not preferred:
+        return PersonalizedRanking(**metadata, items=(), status="empty", policy_version=version)
+    if not preferred and not derived:
         return PersonalizedRanking(
             **metadata,
             items=base.items,
@@ -137,9 +150,10 @@ def rank_personalized(
         )
     items = []
     for item in base.items:
-        components = _components(item.candidate, base.context, preferred)
+        components = _components(item.candidate, base.context, preferred, derived)
         reasons = item.reasons + (
-            f"Afinidade por categorias declaradas: {components.affinity}; "
+            f"Afinidade por categorias {'e feedback' if derived else 'declaradas'}: "
+            f"{components.affinity}; "
             f"categorias em comum: {components.matched_categories!r}.",
             f"Adequação ao contexto: {components.context}; "
             f"folga de preço: {components.price_slack}; folga de ETA: {components.eta_slack}.",
@@ -148,6 +162,13 @@ def rank_personalized(
             f"{AFFINITY_WEIGHT}/{CONTEXT_WEIGHT}/{NOVELTY_WEIGHT}; "
             "novidade: 0.0, sem redistribuição de peso.",
         )
+        if derived:
+            category_weights = tuple(
+                (category, derived[category])
+                for category in sorted(set(item.candidate.restaurant.categories) & derived.keys())
+            )
+            if category_weights:
+                reasons += (f"Pesos derivados do seu feedback: {category_weights!r}.",)
         items.append(PersonalizedOffer(item.candidate, item.synthetic_count, reasons, components))
     items.sort(
         key=lambda item: (
@@ -157,4 +178,8 @@ def rank_personalized(
             item.candidate.offer.id,
         )
     )
-    return PersonalizedRanking(**metadata, items=tuple(items))
+    return PersonalizedRanking(
+        **metadata,
+        items=tuple(items),
+        policy_version=version,
+    )

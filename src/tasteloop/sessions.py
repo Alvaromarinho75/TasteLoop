@@ -6,6 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+from threading import RLock
 from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StrictBool
@@ -83,6 +84,12 @@ class SessionStore:
     def __init__(self, database: Database, *, clock: Callable[[], datetime] = utc_now):
         self.database = database
         self.clock = clock
+        self._session_locks = tuple(RLock() for _ in range(64))
+
+    def coordinate(self, token: str):
+        """Serialize final publication and private writes for one token in this store."""
+        # Bounded striping avoids retaining one lock for every historical session.
+        return self._session_locks[int(_digest(token)[:2], 16) % len(self._session_locks)]
 
     def _now(self) -> datetime:
         value = self.clock()
@@ -189,7 +196,7 @@ class SessionStore:
         # Validate raw Python values: JSON serialization can turn a bool in an
         # unvalidated int field into 1, hiding an invalid input before validation.
         preferences = Preferences.model_validate(dict(preferences))
-        with self.database.engine.begin() as connection:
+        with self.coordinate(token), self.database.engine.begin() as connection:
             require_schema(connection)
             session = self._authorize(connection, token)
             area = connection.execute(
@@ -207,7 +214,7 @@ class SessionStore:
             )
 
     def delete(self, token: str) -> None:
-        with self.database.engine.begin() as connection:
+        with self.coordinate(token), self.database.engine.begin() as connection:
             require_schema(connection)
             session = self._authorize(connection, token)
             connection.execute(sessions.delete().where(sessions.c.id == session.id))
