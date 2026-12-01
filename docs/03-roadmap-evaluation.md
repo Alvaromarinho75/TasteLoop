@@ -35,7 +35,7 @@ Estimativa de planejamento: 48–64 horas de foco para v1, incluindo 12 horas de
 | 5 | Exposição, feedback e atualização de perfil | 4–6 | Eventos válidos e idempotentes; efeito reproduzível nas preferências |
 | 6 | Benchmark e avaliações do agente | 6–8 | Comandos, splits, custos e resultados reproduzíveis |
 | 7 | Interface, teclado e fluxo de demonstração | 4–6 | Fluxo principal conferido em desktop e celular |
-| 8 | Documentação, vídeo e empacotamento | 6–8 | Autor reproduz a demo e explica uma decisão e uma falha observada |
+| 8 | Apresentação no README e empacotamento | 6–8 | Autor reproduz a demo no Windows e o README explica as decisões e os resultados |
 
 Total base 36–52 h + margem 12 h. Se a margem for consumida, reduzir acabamento, não isolamento, orçamento ou honestidade das métricas. Modelo colaborativo, DHRD e experimentos em tráfego real ficam para v2.
 
@@ -92,4 +92,4 @@ Se houver pessoas voluntárias, tarefas equivalentes em A/B/C, ordem alternada e
 
 ## Marcos de revisão do autor
 
-Após domínio: explicar preço total e isolamento. Após agente: demonstrar uma ferramenta e um limite. Após avaliação: explicar split, erro e comparação. Antes do vídeo: rodar sem ajuda e responder por que o LLM foi usado e quando o formulário basta.
+Após domínio: explicar preço total e isolamento. Após agente: demonstrar uma ferramenta e um limite. Após avaliação: explicar split, erro e comparação. Na Fase 8, rodar a demo no Windows sem ajuda e explicar a escolha pelas regras offline e quando o formulário basta.

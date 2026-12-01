@@ -1,49 +1,68 @@
 # TasteLoop
 
-TasteLoop recomenda refeições de um catálogo fictício respeitando área, prazo,
-orçamento com frete e exigência vegetariana. O formulário compara popularidade
-(A) com personalização por perfil (B). A conversa em português (C) pede
-esclarecimentos e reutiliza o recomendador de B. O feedback pode mudar a
-próxima lista personalizada da sessão.
+Na hora de pedir comida, um valor solto pode mudar toda a busca.
+Se alguém escreve **“Até 30, no Norte”**, são 30 reais ou 30 minutos?
+O TasteLoop guarda o Norte e pergunta. Com **“30 min”**, a demo busca
+refeições que chegam em até 30 minutos e mantém o teto de **R$ 50 com
+frete** do perfil Rapidez. Na mesma busca, um **Gostei** na refeição 51
+faz ela subir do terceiro para o segundo lugar na próxima lista
+personalizada.
 
-Álvaro Marinho definiu o escopo e os critérios de aceite. O Codex implementou
-e testou os blocos, com revisão independente por um subagente em modo somente
-leitura. A conversa da demo funciona offline por regras determinísticas, sem
-geração por LLM ou chamadas a APIs de IA. O orçamento adicional é **R$ 0**.
+Construí o TasteLoop para experimentar como filtros e preferências
+podem ajudar na escolha de uma refeição. A demo usa um catálogo
+fictício. No formulário, **A** ordena por popularidade e **B** personaliza
+a lista. A conversa (**C**) usa regras offline para entender o pedido e
+consulta o mesmo recomendador de B.
 
-**[Como desenvolvemos o TasteLoop com o Codex](AI_WORKFLOW.md)** reúne casos
-com a decisão do autor, a implementação, o achado de revisão e a evidência.
+- [Experimentar a demo no Windows](#iniciar-a-demo-no-windows)
+- [Como usei o Codex](#como-usei-o-codex)
+- [O que a avaliação mostrou](#o-que-a-avaliação-mostrou)
+
+## Como usei o Codex
+
+Escolhi manter a conversa offline e usar o mesmo recomendador no
+formulário B e na conversa. Também defini os critérios de aceite,
+como pedir esclarecimento antes de buscar e aplicar cada feedback
+uma única vez. O Codex implementou o fluxo e os testes, com revisão
+independente por um subagente em modo somente leitura. A demo roda
+sem geração por LLM ou chamadas a APIs de IA, com orçamento adicional
+de **R$ 0**. [Decisões, implementação e evidências](AI_WORKFLOW.md)
+
+## O que a avaliação mostrou
+
+Na avaliação offline do 6B com a base UCI, a personalização ampliou
+a cobertura de **12 para 69 restaurantes**, de um total de 130.
+A popularidade teve resultados melhores em **NDCG@5** e **Recall@5**.
+Nesse conjunto de teste, recomendar restaurantes mais variados entre
+os usuários veio com menor acerto nas notas observadas. Na avaliação
+da conversa, C e B coincidiram nas **14 comparações previstas** dos
+cenários reservados em que havia recomendação a comparar.
+[Resultados, limitações e reprodução do 6B](reports/phase-6-evaluation.md) ·
+[Protocolo congelado](docs/10-evaluation-protocol.md)
 
 ## Experimente a demo
 
-Inicie o servidor com um [banco descartável](#iniciar-a-demo-no-windows) e
-abra `http://127.0.0.1:8000/` em uma janela privativa do Firefox. Selecione
-**Rapidez ficticia** e clique em **Iniciar sessão**. Para gravar, veja o
-[roteiro de dois minutos](docs/11-demo-recording.md).
+Inicie o servidor com um [banco descartável](#iniciar-a-demo-no-windows)
+e abra `http://127.0.0.1:8000/` em uma janela privativa do Firefox.
+Selecione **Rapidez ficticia** e clique em **Iniciar sessão**.
 
-1. Em **Conversa offline por regras**, envie “Até 30, no Norte”. Ao pedido
-   de esclarecimento entre orçamento e prazo, responda “30 min”. O resultado
-   usa Norte, prazo de 30 minutos e o teto de R$ 50 do perfil.
+1. Em **Conversa offline por regras**, envie “Até 30, no Norte” e
+   responda “30 min” ao pedido de esclarecimento. Confira as refeições
+   **05, 20 e 51**.
 2. Volte ao formulário A/B. Selecione **Norte**, prazo **30** e
-   **Comparar A e B**, com orçamento em branco, e clique em **Consultar ofertas**.
-   A coluna B repete as três ofertas da conversa na mesma ordem.
-3. Feche todas as janelas privativas e abra outra para começar uma sessão nova.
-   Repita os filtros do passo 2 com **Rapidez ficticia**. Clique em **Gostei**
-   na **Refeicao individual ficticia 51**, marcada **B · 3º lugar**.
-   O recibo identifica a ação e a oferta. Use **Consultar novamente** no próprio
-   recibo. A mensagem acima das listas informa que a oferta passou do terceiro
-   para o segundo lugar em B. A regra soma um ponto ao peso da cozinha brasileira
-   no perfil, e a ordem de A permanece a mesma.
+   **Comparar A e B**, com orçamento em branco. Clique em **Consultar
+   ofertas**. A coluna B repete as três ofertas na mesma ordem.
+3. Para testar o feedback em uma sessão nova, feche todas as janelas
+   privativas, abra outra e repita a busca do passo 2 com o mesmo perfil.
+   Clique em **Gostei** na **Refeicao individual ficticia 51**, marcada
+   **B · 3º lugar**. O recibo mostra **Peso por categoria: +1**. Clique
+   em **Consultar novamente** no recibo. B passa a mostrar **05, 51 e 22**.
+   A ordem de A permanece a mesma.
 
-A paridade e o efeito do feedback passaram nos testes de serviço, HTTP e
-Firefox. Na Fase 7, `python scripts/check.py ui` registrou **549 testes
-aprovados no Windows**, incluindo os fluxos no Firefox desktop e em viewport
-emulada de 390 × 844 px CSS. O ensaio pessoal do autor e a gravação da Fase 8
-aguardam confirmação.
-
-O protocolo `tasteloop-6a-v1` orientou a primeira medição do ranking na UCI
-e da conversa offline.
-**[Resultados e reprodução do 6B](reports/phase-6-evaluation.md)** · [Protocolo congelado](docs/10-evaluation-protocol.md)
+Na Fase 7, `python scripts/check.py ui` registrou **549 testes aprovados
+no Windows**, incluindo o Firefox desktop e a viewport emulada de
+390 × 844 px CSS. Minha reprodução pessoal do roteiro completo no
+Windows continua pendente.
 
 ### Iniciar a demo no Windows
 

@@ -18,24 +18,18 @@ como `tasteloop-6a-v1`. A primeira medição pertence ao 6B.
 | EVALUATION.md | Condições A/B/C, comandos, métricas, versões, exemplos de erro e limitações |
 | IMPACT_REPORT.md | Hipótese, referência, protocolo, resultado medido, custo e próxima decisão |
 | reports/usage/ | Consumo sanitizado das execuções da API e desenvolvimento quando disponível |
-| docs/evidence/ | Capturas, vídeo, exemplos de ferramentas, commit e resultados reproduzíveis |
+| docs/evidence/ | Capturas, exemplos de ferramentas, commit e resultados reproduzíveis |
 | MODEL_CARD.md | Modelo de personalização e LLM usados, dados, usos pretendidos e limitações; sem alegar treino do LLM |
 
 Não criar resultados fictícios para preencher documentos. Cada tabela de resultados indica data, commit, dataset/split, prompt e modelo retornado. Se uma hipótese não melhorar a referência, publicar o resultado e a decisão decorrente.
 
-## Narrativa de demonstração — cerca de dois minutos
+## Apresentação escrita
 
-1. 0–20 s: problema e contexto de uma refeição com teto incluindo entrega.
-2. 20–55 s: pedir sugestões e mostrar preço total, disponibilidade e razões.
-3. 55–80 s: registrar preferência explícita e observar nova personalização.
-4. 80–105 s: mostrar uma falha tratada, como ausência de opções ou API indisponível.
-5. 105–120 s: abrir relatório real de comparação e custo, com uma limitação.
-
-Gravar somente após as etapas funcionarem; “reprodução” e “pedido simulado” ficam
-visíveis. Sob a restrição de R$ 0 de 5/11/2026, vídeo/demo devem funcionar sem API
-paga, créditos ou trials. O modo conversacional offline da demo usa regras determinísticas e deve
-mostrar suas limitações, sem alegar geração real por LLM. Live só pode aparecer
-após autorização explícita específica; não é necessário para concluir a entrega.
+O README é a apresentação principal. Ele abre com o pedido ambíguo
+“Até 30, no Norte”, mostra o efeito de um **Gostei** e aponta para os
+comandos da demo, o relato de desenvolvimento e o relatório do 6B.
+A Fase 8 fecha após a reprodução pessoal no Windows pelo autor.
+O vídeo foi dispensado. O orçamento adicional continua em R$ 0.
 
 ## O que o autor deve conseguir explicar
 

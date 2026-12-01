@@ -1,12 +1,27 @@
 # Plano de execução
 
+## Fase 8 — apresentação no README
+
+O fechamento da Fase 7 foi publicado na branch privada
+`codex/demo-checkpoint` (`7c3df56ddc0cdb9ff4d7d715163da4aa2331225a`).
+O Codex reproduziu a inicialização em Linux em uma cópia limpa, com SQLite
+temporário. Confirmou a página e os caminhos de conversa, paridade e feedback
+via HTTP. O navegador local estava sem o binário Chromium e o download
+retornou HTTP 403. `check.py full` passou com 545 testes aprovados e
+quatro testes opcionais de Firefox pulados.
+O autor escolheu o README como apresentação principal e dispensou o vídeo.
+A Fase 8 fecha com a documentação revisada e a reprodução pessoal da demo
+no Windows, ainda pendente de confirmação do autor. A publicação pública
+fica para decisão posterior. [Apresentação](README.md) ·
+[Início da demo no Windows](README.md#iniciar-a-demo-no-windows)
+
 ## Fase 7 — concluída em 01/12/2026
 
 No PowerShell do autor, o caso móvel passou em 8,94 s e mediu
 **390 × 844 px CSS** nas duas navegações. A suíte completa terminou
 com **549 testes aprovados em 118,75 s** e `PASS: ui`, incluindo o
 fluxo por teclado no Firefox desktop e na viewport móvel emulada.
-A reprodução pessoal para gravação e o vídeo pertencem à Fase 8.
+A reprodução pessoal da demo no Windows pertence à Fase 8.
 
 O primeiro ensaio no PowerShell teve 548 aprovados e uma falha.
 `WebDriver:SetWindowRect` produziu 500 × 759 px CSS no caso estreito.
@@ -54,7 +69,7 @@ no Firefox foi concluída na Fase 7.
 | 6A | Protocolo de avaliação v1 congelado antes da primeira medição. Verificadores e cenários reservados preparados. |
 | 6B | Executar os dois experimentos congelados e registrar resultados em relatório local. |
 | 7 | Fluxo aprovado em Firefox desktop e viewport móvel emulada a 390 px CSS. |
-| 8 | Documentação final, vídeo e reprodução pelo autor. |
+| 8 | README como apresentação principal e reprodução no Windows pelo autor. |
 
 Nos blocos 4A e 4B, registrar no fechamento quantas intervenções do autor foram
 necessárias durante a execução, quantas rodadas de correção seguiram à revisão
@@ -202,7 +217,7 @@ anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu esc
 - [ ] Fase 5: feedback e perfil.
 - [ ] Fase 6: avaliações e resultados.
 - [x] Fase 7: interface e demonstração.
-- [ ] Fase 8: documentação, vídeo e entrega.
+- [ ] Fase 8: apresentação no README e reprodução pelo autor no Windows.
 
 ## Fase 4 — T1: protocolo da condição C
 
