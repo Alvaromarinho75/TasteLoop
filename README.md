@@ -16,9 +16,10 @@ com a decisão do autor, a implementação, o achado de revisão e a evidência.
 
 ## Experimente a demo
 
-Use o [catálogo sintético da seed 42](#reproduzir-o-catálogo-sintético) e inicie
-o servidor conforme o [ambiente de desenvolvimento](#ambiente-de-desenvolvimento).
-Abra `http://127.0.0.1:8000/` e inicie uma sessão com **Rapidez fictícia**.
+Inicie o servidor com um [banco descartável](#iniciar-a-demo-no-windows) e
+abra `http://127.0.0.1:8000/` em uma janela privativa do Firefox. Selecione
+**Rapidez ficticia** e clique em **Iniciar sessão**. Para gravar, veja o
+[roteiro de dois minutos](docs/11-demo-recording.md).
 
 1. Em **Conversa offline por regras**, envie “Até 30, no Norte”. Ao pedido
    de esclarecimento entre orçamento e prazo, responda “30 min”. O resultado
@@ -26,17 +27,61 @@ Abra `http://127.0.0.1:8000/` e inicie uma sessão com **Rapidez fictícia**.
 2. Volte ao formulário A/B. Selecione **Norte**, prazo **30** e
    **Comparar A e B**, com orçamento em branco, e clique em **Consultar ofertas**.
    A coluna B repete as três ofertas da conversa na mesma ordem.
-3. Clique em **Gostei** na oferta marcada **B · 3º lugar** (`offer-051`).
+3. Feche todas as janelas privativas e abra outra para começar uma sessão nova.
+   Repita os filtros do passo 2 com **Rapidez ficticia**. Clique em **Gostei**
+   na **Refeicao individual ficticia 51**, marcada **B · 3º lugar**.
    O recibo identifica a ação e a oferta. Use **Consultar novamente** no próprio
    recibo. A mensagem acima das listas informa que a oferta passou do terceiro
    para o segundo lugar em B. A regra soma um ponto ao peso da cozinha brasileira
    no perfil, e a ordem de A permanece a mesma.
 
 A paridade e o efeito do feedback passaram nos testes de serviço, HTTP e
-Firefox. O fluxo por teclado foi aprovado em desktop e em viewport emulada de
-390 × 844 px CSS. O protocolo `tasteloop-6a-v1`
-orientou a primeira medição do ranking na UCI e da conversa offline.
+Firefox. Na Fase 7, `python scripts/check.py ui` registrou **549 testes
+aprovados no Windows**, incluindo os fluxos no Firefox desktop e em viewport
+emulada de 390 × 844 px CSS. O ensaio pessoal do autor e a gravação da Fase 8
+aguardam confirmação.
+
+O protocolo `tasteloop-6a-v1` orientou a primeira medição do ranking na UCI
+e da conversa offline.
 **[Resultados e reprodução do 6B](reports/phase-6-evaluation.md)** · [Protocolo congelado](docs/10-evaluation-protocol.md)
+
+### Iniciar a demo no Windows
+
+Use Python 3.12.16 e uv em um PowerShell novo, na raiz do checkout.
+A primeira sincronização precisa de acesso ao PyPI. O servidor e o
+catálogo funcionam offline após essa sincronização. Use a porta 8000 livre.
+
+```powershell
+$env:UV_PYTHON_DOWNLOADS = 'never'
+$env:UV_CACHE_DIR = Join-Path (Get-Location) 'artifacts/private/uv-cache'
+uv sync --locked
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao preparar o ambiente' }
+
+$demo = Join-Path ([IO.Path]::GetTempPath()) ('TasteLoop-demo-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $demo -ErrorAction Stop | Out-Null
+$catalogo = Join-Path $demo 'catalog.json'
+$env:TASTELOOP_DB_PATH = Join-Path $demo 'demo.sqlite3'
+$env:TASTELOOP_ORIGIN = 'http://127.0.0.1:8000'
+$env:TASTELOOP_ALLOW_INSECURE_LOCALHOST = 'true'
+Remove-Item Env:TASTELOOP_POPULARITY_DIR -ErrorAction SilentlyContinue
+uv run --locked --offline python -m tasteloop.catalog_store init
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao iniciar o banco de ensaio' }
+uv run --locked --offline python -m tasteloop.fixtures --seed 42 --output $catalogo
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar o catálogo' }
+$env:TASTELOOP_CATALOG_SNAPSHOT = uv run --locked --offline python -m tasteloop.catalog_store import --catalog $catalogo
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao importar o catálogo' }
+$env:TASTELOOP_CSRF_SECRET = uv run --locked --offline python -c "import secrets; print(secrets.token_hex(32))"
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar o segredo de ensaio' }
+uv run --locked --offline uvicorn tasteloop.main:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Quando o Uvicorn iniciar, abra `http://127.0.0.1:8000/` em uma janela
+privativa. Para reiniciar só a sessão, feche todas as janelas privativas,
+abra outra e escolha o perfil novamente. Uma aba privativa adicional
+compartilha os cookies das outras janelas privativas abertas.
+Para reiniciar também o banco, pare o servidor com **Ctrl+C** e execute
+o bloco de novo. Cada execução usa um diretório temporário exclusivo e
+preserva o banco atual. Ao terminar, feche o PowerShell de ensaio.
 
 ## Planta de engenharia
 
