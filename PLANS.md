@@ -1,46 +1,26 @@
 # Plano de execução
 
-## Fase 7 — demo ajustada, validação em navegador pendente
+## Fase 7 — concluída em 01/12/2026
 
-Em 01/12/2026, o roteiro original foi tentado primeiro no Firefox 161.0
-instalado no Windows. O primeiro erro foi `ConnectionResetError:
-[WinError 10054]` ao ler a abertura do Marionette. Em novas tentativas,
-a conexão também caiu na criação da sessão WebDriver, antes de navegar
-até a demo. O teste complementar em Chrome 158.0.8127.88 também parou na
-inicialização, com falha no processo Crashpad. O loopback do servidor
-e da suíte Python funcionou.
+No PowerShell do autor, o caso móvel passou em 8,94 s e mediu
+**390 × 844 px CSS** nas duas navegações. A suíte completa terminou
+com **549 testes aprovados em 118,75 s** e `PASS: ui`, incluindo o
+fluxo por teclado no Firefox desktop e na viewport móvel emulada.
+A reprodução pessoal para gravação e o vídeo pertencem à Fase 8.
 
-**Ajustes.** Ao iniciar uma sessão pelo teclado, o foco começa no botão
-da conversa. Depois do esclarecimento, volta à mensagem. Ao recomendar,
-segue para o título do resultado, antes das razões e ações das ofertas.
-Cada oferta indica lista e posição, inclusive quando A e B ficam uma
-abaixo da outra. O recibo de feedback mostra ação e oferta e dá acesso
-a **Consultar novamente**. Sob o mesmo snapshot, referência e filtros,
-a nova lista B informa a posição anterior e a atual da oferta.
+O primeiro ensaio no PowerShell teve 548 aprovados e uma falha.
+`WebDriver:SetWindowRect` produziu 500 × 759 px CSS no caso estreito.
+O teste passou a aplicar as dimensões à viewport da aba via WebDriver
+BiDi, preservando as asserções de largura, teclado e feedback.
+No ambiente Windows do Codex, os ensaios anteriores pararam na
+inicialização do Firefox, com `WinError 10054`.
 
-**Verificação.** `python scripts/check.py ui`, com Firefox configurado,
-passou Ruff, formatação, plano, whitespace e JavaScript. Pytest teve
-545 aprovados e quatro erros de preparação no Firefox. Os corpos dos
-quatro testes de navegador não executaram. A cobertura acrescentada
-prevê teclado, paridade no perfil Rapidez fictícia, reinício sem perda
-da sessão, feedback em uma sessão nova e orçamento inteiro de 64 bits.
-As janelas foram configuradas para 1280 × 900 e 390 × 844 no Firefox
-desktop (simulação de largura de celular, sem aparelho físico).
-Nenhuma das dimensões foi atingida no ensaio.
-
-A revisão independente verificou o fluxo por leitura e reproduziu no
-Node duas regressões introduzidas pelos ajustes. A serialização de
-contexto passou a preservar valores inteiros grandes e cada botão
-de reconsulta passou a seguir sua própria oferta. O revisor reconferiu
-as duas correções. A sondagem complementar em Node com DOM simulado
-verificou centavos, foco lógico do recibo, vínculo por oferta, filtros
-e descarte após invalidação. A paridade e o feedback também têm
-evidência na suíte de serviço e HTTP.
-
-Para liberar a gravação da Fase 8, falta percorrer no Firefox o
-[roteiro da demo](README.md#experimente-a-demo) em desktop e em largura
-de celular, incluindo navegação por teclado. O protocolo e os cenários
-congelados mantiveram os SHA-256 do 6A. Trabalho local, R$ 0 adicionais.
+A demo identifica lista e posição em cada oferta. O recibo identifica
+a ação e a oferta e permite consultar novamente. Com o mesmo contexto,
+B mostra a mudança de posição. A revisão independente reconferiu a
+preservação de centavos de 64 bits e o vínculo de cada recibo à sua
+oferta. O protocolo e os cenários congelados permanecem inalterados.
+Gasto adicional de R$ 0.
 
 ## Fase 6B — primeira medição em 01/12/2026
 
@@ -53,7 +33,8 @@ fora do escopo offline. O ZIP oficial e as primeiras saídas foram
 preservados fora do Git. O revisor recalculou A × B de forma independente
 e reproduziu a saída reservada de B × C. O modo quick teve 10 aprovados.
 O check oficial full passou com 545 aprovados e dois testes opcionais
-de Firefox pulados. A validação em Firefox segue pendente. R$ 0 adicionais.
+de Firefox pulados. A validação em Firefox foi concluída na Fase 7.
+R$ 0 adicionais.
 [Resultados, limitações e reprodução](reports/phase-6-evaluation.md)
 
 ## Trabalho atual — blocos a partir de 30/11/2026
@@ -63,7 +44,7 @@ ao **4A** com seus 92 testes aprovados de novo. O 4A está implementado e
 revisado no checkout local, com a suíte completa bloqueada neste ambiente.
 O [repasse ao implementador](prompts/development/phase-4a.md) delimita o
 trabalho. O 4B está implementado e revisado no checkout local. A validação
-no Firefox real segue pendente por bloqueio de loopback no Windows.
+no Firefox foi concluída na Fase 7.
 
 | Bloco | Entrega e critério para fechar |
 | --- | --- |
@@ -72,7 +53,8 @@ no Firefox real segue pendente por bloqueio de loopback no Windows.
 | 5 | Registrar exposição e feedback idempotente, mostrando o efeito reproduzível no perfil e na recomendação seguinte. Reavaliar a divisão se a migração exigir decisão de compatibilidade. |
 | 6A | Protocolo de avaliação v1 congelado antes da primeira medição. Verificadores e cenários reservados preparados. |
 | 6B | Executar os dois experimentos congelados e registrar resultados em relatório local. |
-| 7–8 | Primeiro validar a demo em desktop e celular. Depois fechar documentação, vídeo e reprodução pelo autor. |
+| 7 | Fluxo aprovado em Firefox desktop e viewport móvel emulada a 390 px CSS. |
+| 8 | Documentação final, vídeo e reprodução pelo autor. |
 
 Nos blocos 4A e 4B, registrar no fechamento quantas intervenções do autor foram
 necessárias durante a execução, quantas rodadas de correção seguiram à revisão
@@ -219,7 +201,7 @@ anteriores ficam substituídas ou opcionais não autorizadas. T5 mantém seu esc
 - [ ] Fase 4: agente, ferramentas e limites.
 - [ ] Fase 5: feedback e perfil.
 - [ ] Fase 6: avaliações e resultados.
-- [ ] Fase 7: interface e demonstração.
+- [x] Fase 7: interface e demonstração.
 - [ ] Fase 8: documentação, vídeo e entrega.
 
 ## Fase 4 — T1: protocolo da condição C

@@ -9,6 +9,7 @@ import subprocess
 import time
 from datetime import UTC, datetime, timedelta
 from threading import Event, Thread
+from urllib.parse import urlsplit
 
 import pytest
 import uvicorn
@@ -38,6 +39,7 @@ class Marionette:
         self.connection = connection
         self.reader = connection.makefile("rb")
         self.serial = 0
+        self.websocket_url = None
         assert self.read()["applicationType"] == "gecko"
 
     def read(self):
@@ -65,6 +67,48 @@ class Marionette:
 
     def navigate(self, url):
         self.command("WebDriver:Navigate", url=url)
+
+    def set_viewport(self, width, height):
+        assert self.websocket_url, "Firefox did not return a WebDriver BiDi URL"
+        endpoint = urlsplit(self.websocket_url)
+        assert endpoint.scheme == "ws" and endpoint.hostname in {"localhost", "127.0.0.1", "::1"}
+        context = self.command("WebDriver:GetWindowHandle")["value"]
+        message = json.dumps(
+            {
+                "id": 1,
+                "method": "browsingContext.setViewport",
+                "params": {"context": context, "viewport": {"width": width, "height": height}},
+            }
+        )
+        subprocess.run(
+            [
+                "node",
+                "-e",
+                """
+                const socket = new WebSocket(process.argv[1]);
+                let received = false;
+                socket.addEventListener("open", () => socket.send(process.argv[2]));
+                socket.addEventListener("message", ({data}) => {
+                    const response = JSON.parse(data);
+                    if (response.id !== 1) return;
+                    received = true;
+                    if (response.type !== "success") {
+                        console.error("Firefox BiDi:", response.error, response.message);
+                        process.exitCode = 1;
+                    }
+                    socket.close();
+                });
+                socket.addEventListener("error", () => process.exit(1));
+                socket.addEventListener("close", () => {
+                    if (!received) process.exitCode = 1;
+                });
+                """,
+                self.websocket_url,
+                message,
+            ],
+            timeout=15,
+            check=True,
+        )
 
     def marker(self, selector):
         wait_for(
@@ -188,7 +232,8 @@ def local_browser_app(tmp_path):
 
 
 @pytest.fixture
-def firefox(tmp_path):
+def firefox(tmp_path, request):
+    use_bidi = getattr(request, "param", False)
     with socket.socket() as available:
         available.bind(("127.0.0.1", 0))
         port = available.getsockname()[1]
@@ -223,6 +268,7 @@ def firefox(tmp_path):
                 "-profile",
                 str(profile),
                 "-marionette",
+                *(["--remote-debugging-port", "0"] if use_bidi else []),
                 "about:blank",
             ],
             stdout=output,
@@ -243,7 +289,11 @@ def firefox(tmp_path):
         with wait_for(connect) as connection:
             connection.settimeout(15)
             driver = Marionette(connection)
-            driver.command("WebDriver:NewSession", capabilities={"alwaysMatch": {}})
+            if use_bidi:
+                session = driver.command("WebDriver:NewSession", webSocketUrl=True)
+                driver.websocket_url = session["capabilities"].get("webSocketUrl")
+            else:
+                driver.command("WebDriver:NewSession", capabilities={"alwaysMatch": {}})
             try:
                 yield driver
             finally:
@@ -509,14 +559,29 @@ def test_demo_firefox_chat_parity_reset_and_stale_response(local_browser_app, fi
 
 
 @pytest.mark.skipif(not FIREFOX, reason="Set TASTELOOP_TEST_FIREFOX to a Firefox executable")
-@pytest.mark.parametrize("width,height", [(1280, 900), (390, 844)])
+@pytest.mark.parametrize(
+    "width,height,firefox",
+    [(1280, 900, False), (390, 844, True)],
+    indirect=["firefox"],
+    ids=["1280-900", "390-844"],
+)
 def test_demo_firefox_keyboard_and_feedback(local_browser_app, firefox, width, height):
     origin, _, tracked, events = local_browser_app
     events["resume_recovery"].set()
-    firefox.command("WebDriver:SetWindowRect", width=width, height=height)
+    mobile = width == 390
+    if not mobile:
+        firefox.command("WebDriver:SetWindowRect", width=width, height=height)
 
     def start_session():
         firefox.navigate(origin + "/")
+        if mobile:
+            # Windows can clamp the outer browser window above the requested viewport width.
+            firefox.set_viewport(width, height)
+        measured_width, measured_height = firefox.js("return [innerWidth, innerHeight]")
+        print(f"Firefox viewport: {measured_width} × {measured_height} CSS px")
+        assert measured_width == width
+        if mobile:
+            assert measured_height == height
         firefox.marker("#session-fields:not([disabled])")
         firefox.tab_to("#persona")
         firefox.keys(["\ue011", "\ue015", "\ue015"])
@@ -542,8 +607,6 @@ def test_demo_firefox_keyboard_and_feedback(local_browser_app, firefox, width, h
         )
 
     start_session()
-    print(f"Firefox viewport: {firefox.js('return [innerWidth, innerHeight]')}")
-    assert firefox.js("return innerWidth") == width
     assert firefox.js(
         'return document.activeElement.matches(":focus-visible") && '
         'getComputedStyle(document.activeElement).outlineStyle === "solid"'
@@ -585,7 +648,7 @@ def test_demo_firefox_keyboard_and_feedback(local_browser_app, firefox, width, h
     firefox.command("WebDriver:DeleteAllCookies")
     start_session()
     consult_north()
-    if width == 390:
+    if mobile:
         assert firefox.js(
             'const [a, b] = document.querySelectorAll("#policies .policy");'
             "return a.getBoundingClientRect().bottom < b.getBoundingClientRect().top "

@@ -32,8 +32,9 @@ Abra `http://127.0.0.1:8000/` e inicie uma sessão com **Rapidez fictícia**.
    para o segundo lugar em B. A regra soma um ponto ao peso da cozinha brasileira
    no perfil, e a ordem de A permanece a mesma.
 
-A paridade e o efeito do feedback foram verificados com testes de serviço e HTTP.
-A validação no Firefox real segue pendente. O protocolo `tasteloop-6a-v1`
+A paridade e o efeito do feedback passaram nos testes de serviço, HTTP e
+Firefox. O fluxo por teclado foi aprovado em desktop e em viewport emulada de
+390 × 844 px CSS. O protocolo `tasteloop-6a-v1`
 orientou a primeira medição do ranking na UCI e da conversa offline.
 **[Resultados e reprodução do 6B](reports/phase-6-evaluation.md)** · [Protocolo congelado](docs/10-evaluation-protocol.md)
 
