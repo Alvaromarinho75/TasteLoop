@@ -95,11 +95,11 @@ Minha reprodução pessoal seguindo este README segue pendente.
 ### Iniciar a demo no Windows
 
 Use Python 3.12.16, uv 0.13.7 no PATH e Firefox em um PowerShell novo.
-Se estiver começando em uma pasta sem checkout, clone a branch privada:
+Se estiver começando em uma pasta sem checkout, clone o repositório:
 
 ```powershell
-git clone --branch codex/demo-checkpoint --single-branch https://github.com/Alvaromarinho75/TasteLoop.git TasteLoop-demo
-if ($LASTEXITCODE -ne 0) { throw 'Falha ao clonar a branch privada' }
+git clone https://github.com/Alvaromarinho75/TasteLoop.git TasteLoop-demo
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao clonar o repositório' }
 Set-Location -LiteralPath .\TasteLoop-demo -ErrorAction Stop
 ```
 
