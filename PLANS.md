@@ -1,5 +1,29 @@
 # Plano de execução
 
+## Estado atual em 02/12/2026
+
+A demo local está entregue com formulário A/B, conversa offline por regras
+e feedback idempotente. A primeira avaliação offline está registrada no
+relatório do 6B. O README é a apresentação principal do portfólio.
+
+**Última validação da interface.** A suíte no Windows passou com **549 testes**,
+incluindo Firefox desktop e largura móvel emulada de **390 × 844 px CSS**.
+[Registro da Fase 7](#fase-7--concluída-em-01122026)
+
+**Pendência da Fase 8.** Falta minha reprodução pessoal no Windows seguindo
+o README. O vídeo foi dispensado. A promoção a main e a visibilidade ficam
+para uma decisão posterior. [Passos de reprodução](README.md#iniciar-a-demo-no-windows)
+
+| Marco | Entrega | Evidência |
+| --- | --- | --- |
+| 1–2 | Catálogo sintético, domínio de preços e persistência com isolamento de sessão | [Catálogo](reports/phase-1-catalog-hardening.md) · [Auditoria de integração](reports/phase-2-integration-audit.md) |
+| 3 | Comparação por formulário entre popularidade e personalização | [Auditoria](reports/phase-3-integration-audit.md) · [Formulário](reports/phase-3-minimal-form.md) |
+| 4 | Conversa offline com esclarecimento e o mesmo recomendador de B | [Protocolo](docs/09-phase-4-protocol.md) · [Registro do bloco](#plano-de-trabalho-de-30112026) |
+| 5 | Feedback idempotente e atualização de preferências | [Registro](#evidência-da-fase-5--feedback-no-checkout-local) · [Testes](tests/test_feedback.py) |
+| 6A–6B | Regras congeladas e avaliação de ranking e conversa | [Protocolo](docs/10-evaluation-protocol.md) · [Resultados](reports/phase-6-evaluation.md) |
+| 7 | Interface aprovada em Firefox desktop e largura móvel emulada | [Verificação no Windows](#fase-7--concluída-em-01122026) |
+| 8 | Apresentação escrita revisada e reprodução pessoal pendente | [README](README.md) · [Registro](#fase-8--apresentação-no-readme) |
+
 ## Fase 8 — apresentação no README
 
 O fechamento da Fase 7 foi publicado na branch privada
@@ -52,7 +76,7 @@ de Firefox pulados. A validação em Firefox foi concluída na Fase 7.
 R$ 0 adicionais.
 [Resultados, limitações e reprodução](reports/phase-6-evaluation.md)
 
-## Trabalho atual — blocos a partir de 30/11/2026
+## Plano de trabalho de 30/11/2026
 
 Fases 1–3 aprovadas. A T1 da Fase 4 fixou o protocolo. A T2 foi integrada
 ao **4A** com seus 92 testes aprovados de novo. O 4A está implementado e
@@ -119,9 +143,10 @@ Firefox real e a execução integral pelo comando de fechamento. O
 `check.py ui` passou Ruff, formatação, plano, diff e sintaxe JavaScript,
 mas o loopback impediu a etapa pytest. Em uma execução complementar com
 cliente ASGI em processo, loop de teste sem sockets e barreira offline,
-525 testes passaram e os dois testes Firefox ficaram pulados. A
-verificação pendente é `python scripts/check.py ui` no PowerShell normal
-com `TASTELOOP_TEST_FIREFOX` configurado para o executável instalado.
+525 testes passaram e os dois testes Firefox ficaram pulados. No fechamento
+do 4B, faltava executar `python scripts/check.py ui` no PowerShell normal com
+`TASTELOOP_TEST_FIREFOX` configurado. A execução foi confirmada na
+[Fase 7](#fase-7--concluída-em-01122026).
 R$ 0 adicionais. Feedback e perfil pertencem à Fase 5.
 
 ## Evidência da Fase 5 — feedback no checkout local

@@ -18,7 +18,7 @@ Na demo, a conversa funciona offline por regras determinísticas.
   entre a leitura final e a publicação do turno. O Codex passou a coordenar
   essas operações no `SessionStore` compartilhado. Um teste verificou que
   a escrita do perfil aguarda a publicação, e o revisor reconferiu a correção.
-  [Testes de serviço](tests/test_conversations.py) · [Registro 4A/4B](PLANS.md#trabalho-atual--blocos-a-partir-de-30112026)
+  [Testes de serviço](tests/test_conversations.py) · [Registro 4A/4B](PLANS.md#plano-de-trabalho-de-30112026)
 
 ## Fase 5 — Aplicar o feedback uma única vez
 
@@ -55,8 +55,9 @@ A suíte complementar em processo do 6A teve **545 testes aprovados e dois
 testes Firefox pulados**. O comando oficial `python scripts/check.py full`
 passou Ruff, formatação, validação documental e checagem do diff. A sondagem
 de loopback do asyncio no Windows bloqueou a etapa pytest desse comando.
-A validação no Firefox real segue pendente. A medição com a base UCI e os
-cenários reservados foi executada no 6B. [Registro do congelamento e das verificações](PLANS.md#fase-6a--protocolo-congelado-em-01122026)
+O Firefox real estava pendente no fechamento do 6A. A validação foi
+concluída na [Fase 7](PLANS.md#fase-7--concluída-em-01122026). A medição
+com a base UCI e os cenários reservados foi executada no 6B. [Registro do congelamento e das verificações](PLANS.md#fase-6a--protocolo-congelado-em-01122026)
 
 ## Fase 6B — Manter o resultado desfavorável à personalização
 
